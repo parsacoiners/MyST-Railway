@@ -1,0 +1,19 @@
+# Local env / secrets
+.env
+*.env
+!.env.example
+
+# Node data (never commit identities or keystores)
+myst-data/
+data/
+*.keystore
+keystore/
+
+# Logs
+*.log
+logs/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

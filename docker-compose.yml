@@ -1,0 +1,40 @@
+# Real Mysterium node (WireGuard) on a Linux VPS.
+#
+# Railway cannot give a container CAP_NET_ADMIN or host networking, so a node
+# that actually sells VPN bandwidth must run on a VPS. This compose file is the
+# recommended way to do that.
+#
+# Requirements:
+#   - Linux host with Docker + Docker Compose
+#   - CAP_NET_ADMIN (granted below) and /dev/net/tun
+#   - Public IP (or port forwarding) so the node can be reached by consumers
+#
+# Then open the Node UI at http://<vps-ip>:4449
+
+services:
+  myst:
+    image: mysteriumnetwork/myst:latest
+    container_name: myst
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    # Host networking is required by the official image so the node can detect
+    # its public IP and publish services correctly.
+    network_mode: host
+    volumes:
+      - myst-data:/var/lib/mysterium-node
+    command:
+      - service
+      - --agreed-terms-and-conditions
+      - --ui.address=0.0.0.0
+      - --ui.port=4449
+      # Optional: protect the generated identity with a passphrase.
+      # - --identity.passphrase=change-me
+    # With host networking, WireGuard listens on UDP ports chosen by the node.
+    # If the VPS firewall is restrictive, allow the UDP range / disable the
+    # firewall for the node. Do NOT add `ports:` here — it is ignored with
+    # network_mode: host.
+
+volumes:
+  myst-data:
+    driver: local
