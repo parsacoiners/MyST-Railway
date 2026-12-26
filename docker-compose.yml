@@ -7,7 +7,11 @@
 # Requirements:
 #   - Linux host with Docker + Docker Compose
 #   - CAP_NET_ADMIN (granted below) and /dev/net/tun
-#   - Public IP (or port forwarding) so the node can be reached by consumers
+#   - Public IP (or port forwarding) so consumers can reach the node
+#
+#   cp .env.example .env   # optional
+#   make up                # or: docker compose up -d
+#   make status            # query the Node UI / Tequila API
 #
 # Then open the Node UI at http://<vps-ip>:4449
 
@@ -19,7 +23,8 @@ services:
     cap_add:
       - NET_ADMIN
     # Host networking is required by the official image so the node can detect
-    # its public IP and publish services correctly.
+    # its public IP and publish services correctly. Do NOT add `ports:` — it is
+    # ignored with network_mode: host.
     network_mode: host
     volumes:
       - myst-data:/var/lib/mysterium-node
@@ -27,13 +32,22 @@ services:
       - service
       - --agreed-terms-and-conditions
       - --ui.address=0.0.0.0
-      - --ui.port=4449
+      - --ui.port=${MYST_UI_PORT:-4449}
       # Optional: protect the generated identity with a passphrase.
-      # - --identity.passphrase=change-me
-    # With host networking, WireGuard listens on UDP ports chosen by the node.
-    # If the VPS firewall is restrictive, allow the UDP range / disable the
-    # firewall for the node. Do NOT add `ports:` here — it is ignored with
-    # network_mode: host.
+      # - --identity.passphrase=${MYST_IDENTITY_PASSPHRASE}
+    healthcheck:
+      # busybox wget is available in the Alpine-based image.
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:${MYST_UI_PORT:-4449}/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    stop_grace_period: 30s
 
 volumes:
   myst-data:

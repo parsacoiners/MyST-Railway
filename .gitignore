@@ -6,6 +6,7 @@
 # Node data (never commit identities or keystores)
 myst-data/
 data/
+backups/
 *.keystore
 keystore/
 

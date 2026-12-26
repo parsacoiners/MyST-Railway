@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate railway.json
+        run: python3 -m json.tool railway.json > /dev/null
+
+      - name: Validate shell scripts
+        run: |
+          sh -n docker-entrypoint.sh
+          bash -n scripts/*.sh
+
+      - name: Validate compose file
+        run: docker compose config -q
+
+      - name: Build Docker image
+        run: docker build -t myst-railway .
