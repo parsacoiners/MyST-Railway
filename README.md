@@ -214,6 +214,8 @@ docker compose up -d
 
 > ⚠️ صادقانه: سندباکس برای **تست و یادگیری** است، نه درآمد ۲۴/۷ — بعد از مدتی بیکاری می‌خوابد/متوقف می‌شود، سهمیه‌ی ماهانه دارد، و TUN/WireGuard ممکن است داخلش در دسترس نباشد؛ برای درآمد واقعی همان VPS (مثلاً Oracle رایگان بالا) لازم است.
 
+**مقایسه‌ی سندباکس‌های معروف:** ‏**CodeSandbox** هم ۲۴ ساعته روشن نمی‌ماند — سندباکسش بعد از بیکاری hibernate می‌شود و فقط با یک درخواست HTTP بیدار می‌شود (و ورودی UDP ندارد، پس نود VPN رویش درآمدی کار نمی‌کند؛ می‌توانید ریپو را آنجا هم import کنید، ولی پروسسش می‌خوابد). در **Replit** حالت همیشه‌روشن رایگان حذف شده و فقط Reserved VM پولی (از ۱۵ دلار/ماه) همیشه روشن می‌ماند. نتیجه: هیچ سندباکس مرورگری، میزبان ۲۴/۷ رایگانِ نود درآمدی نیست؛ تجربه‌ی «باز کردم و روشن بود» با هزینه‌ی صفر فقط روی VPS واقعی (Oracle رایگان بالا) صدق می‌کند که از مرورگر هم می‌توانید مدیریت‌ش کنید.
+
 ### 🛠️ اسکریپت‌ها و دستورها
 
 | دستور | کار |
@@ -408,6 +410,8 @@ No server yet? Open this repo in a **GitHub Codespaces cloud sandbox** and test 
 3. Open the **Ports** tab in Codespaces and click the 4449 row to open the Node UI.
 
 > ⚠️ Honest note: a sandbox is for **testing/learning**, not 24/7 income — it stops after idle time, has a monthly quota, and TUN/WireGuard may not be available inside it. Real income still needs a real VPS (e.g. the free Oracle one above).
+
+**Popular sandboxes compared:** **CodeSandbox** does not stay on 24/7 either — its sandbox hibernates after idle time and only wakes on an HTTP request (and it has no inbound UDP, so a VPN node earns nothing there; you can import this repo into it too, but the process sleeps). On **Replit** the free Always On mode is gone — only the paid Reserved VM (from $15/month) never sleeps. Bottom line: no browser sandbox is a free 24/7 earning-node host; the zero-cost "open it and it's running" experience is a real VPS (free Oracle above), which you can also manage from the browser.
 
 ### Scripts / Makefile
 
