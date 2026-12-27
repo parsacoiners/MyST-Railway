@@ -122,14 +122,14 @@
 
 ### 🟢 استقرار روی Netlify (جایگزین رایگان کلادفلر، بدون کارت)
 
-همین سایت را می‌توانید به‌جای Cloudflare Pages روی **Netlify** هم منتشر کنید (پلن رایگان Netlify کارت نمی‌خواهد). فایل `netlify.toml` ریشه‌ی ریپو تنظیمات آماده را دارد: Publish directory = `cloudflare-pages` و Functions = `netlify/functions` که `/api/cf-proxy` و `/api/status` را دقیقاً مثل کلادفلر سرو می‌دهند.
+فایل تک‌فایل صفحه‌ساز را می‌توانید روی **Netlify** منتشر کنید (پلن رایگان Netlify کارت نمی‌خواهد) — همان یک `index.html` که همه‌چیز داخلش است، در **ریشه‌ی سایت** بالا می‌آید. فایل `netlify.toml` ریشه‌ی ریپو تنظیمات آماده را دارد: Publish directory = `maker-single-file` و Functions = `netlify/functions` که پروکسی‌های `/api/cf-proxy` و `/api/netlify-proxy` را دقیقاً مثل کلادفلر سرو می‌دهند؛ پس از همان صفحه‌ی Netlify با توکن Netlify (یا Cloudflare/GitHub) و تعداد دلخواه، سایت‌ها ساخته می‌شوند.
 
 ۱) در [app.netlify.com](https://app.netlify.com) با گیت‌هاب ثبت‌نام کنید ← **Add new site → Import an existing project** ← ریپوی `parsacoiners/MyST-Railway` (برنچ `main` بعد از merge شدن PR ها).
-۲) Netlify خودش `netlify.toml` را می‌خواند؛ اگر دستی پرسید: Build command خالی، Publish directory = `cloudflare-pages`، Functions directory = `netlify/functions` ← **Deploy site**.
+۲) Netlify خودش `netlify.toml` را می‌خواند؛ اگر دستی پرسید: Build command خالی، Publish directory = `maker-single-file`، Functions directory = `netlify/functions` ← **Deploy site**.
 ۳) (اختیاری) برای دکمه‌ی وضعیت نود: Site settings → Environment variables → `MYST_NODE_URL=https://<your-app>.up.railway.app` ← Redeploy.
-۴) روش CLI از ریشه‌ی ریپو: `npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions` (بعد از `npx netlify link`).
+۴) روش CLI از ریشه‌ی ریپو: `npx netlify deploy --prod --dir=maker-single-file --functions=netlify/functions` (بعد از `npx netlify link`).
 
-> ⚠️ دیپلوی drag-and-drop داخل داشبورد، Functions را شامل نمی‌شود و پروکسی `/api/cf-proxy` کار نمی‌کند؛ برای صفحه‌ساز حتماً از Git یا CLI دیپلوی کنید. توجه: Netlify هم مثل کلادفلر فقط میزبان سایت/صفحه‌ساز است؛ خودِ نود درآمدزا روی Netlify اجرا نمی‌شود (روی Railway/VPS اجرا می‌شود — جدول جایگزین‌ها در ادامه).
+> ⚠️ دیپلوی drag-and-drop داخل داشبورد، Functions را شامل نمی‌شود و پروکسی `/api/cf-proxy` کار نمی‌کند؛ برای صفحه‌ساز حتماً از Git یا CLI دیپلوی کنید. توجه: Netlify میزبان صفحه‌ساز و سایت‌هایی است که می‌سازد؛ درآمد از نودهایی می‌آید که مرحله‌ی MystNodes صفحه‌ساز برایشان فعال‌سازی آماده می‌کند و روی Railway/VPS اجرا می‌شوند — خودِ نود روی Netlify اجرا نمی‌شود (جدول جایگزین‌ها در ادامه).
 
 ### 🌐 جایگزین‌های کلادفلر برای اجرای نود (صادقانه)
 
@@ -284,14 +284,14 @@ Quick version (full آموزش/install guide: [`cloudflare-pages/README.md`](clo
 
 ### 🟢 Deploy on Netlify (free Cloudflare alternative, no card)
 
-The same site can be published on **Netlify** instead of Cloudflare Pages (Netlify's free plan needs no card). The repo-root `netlify.toml` is preconfigured: Publish directory = `cloudflare-pages`, Functions = `netlify/functions`, serving `/api/cf-proxy` and `/api/status` just like on Cloudflare.
+The single-file Page Maker can be published on **Netlify** (Netlify's free plan needs no card) — that one all-in-one `index.html` goes live at the **site root**. The repo-root `netlify.toml` is preconfigured: Publish directory = `maker-single-file`, Functions = `netlify/functions`, serving the `/api/cf-proxy` and `/api/netlify-proxy` proxies just like on Cloudflare — so from the Netlify-hosted Maker you enter a Netlify (or Cloudflare/GitHub) token + any count and it creates the sites.
 
 1. Sign up at [app.netlify.com](https://app.netlify.com) with GitHub → **Add new site → Import an existing project** → `parsacoiners/MyST-Railway` (branch `main` after the PRs merge).
-2. Netlify reads `netlify.toml` automatically; if asked manually: empty Build command, Publish directory = `cloudflare-pages`, Functions directory = `netlify/functions` → **Deploy site**.
+2. Netlify reads `netlify.toml` automatically; if asked manually: empty Build command, Publish directory = `maker-single-file`, Functions directory = `netlify/functions` → **Deploy site**.
 3. Optional (for the node-status widget): Site settings → Environment variables → `MYST_NODE_URL=https://<your-app>.up.railway.app` → Redeploy.
-4. CLI from the repo root: `npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions` (after `npx netlify link`).
+4. CLI from the repo root: `npx netlify deploy --prod --dir=maker-single-file --functions=netlify/functions` (after `npx netlify link`).
 
-> ⚠️ Dashboard drag-and-drop deploys do not include Functions, so `/api/cf-proxy` won't work that way — use Git or CLI deploy for the Page Maker. Note Netlify, like Cloudflare, only hosts the site/Maker; the earning node itself does not run there (it runs on Railway/VPS — see the alternatives table below).
+> ⚠️ Dashboard drag-and-drop deploys do not include Functions, so `/api/cf-proxy` won't work that way — use Git or CLI deploy for the Page Maker. Note: Netlify hosts the Maker and the sites it creates; the income comes from the nodes the Maker's MystNodes step prepares, running on Railway/VPS — the node itself does not run on Netlify (see the alternatives table below).
 
 ### 🌐 Cloudflare alternatives for running the node (honest table)
 
