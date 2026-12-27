@@ -1,0 +1,5 @@
+# Cloudflare Pages (Wrangler) config for the companion site.
+# Deploy from the repo root with:  npx wrangler pages deploy
+name = "myst-railway"
+pages_build_output_dir = "cloudflare-pages"
+compatibility_date = "2025-01-01"

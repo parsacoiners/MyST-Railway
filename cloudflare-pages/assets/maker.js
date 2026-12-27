@@ -574,33 +574,70 @@
     };
   }
 
-  async function cfApiRaw(auth, method, path, body, opts) {
-    opts = opts || {};
-    var lang = opts.lang || "fa";
-    var headers = { "Authorization": "Bearer " + auth };
-    var payload = body;
+  // Same-origin proxy (Pages Function /api/cf-proxy) so the Maker works
+  // when hosted on Cloudflare Pages itself, regardless of browser CORS
+  // against api.cloudflare.com. Returns {status, data} when the proxy
+  // answered with a Cloudflare-shaped JSON body, otherwise null (static
+  // hosting without Functions, e.g. GitHub Pages/local preview) and the
+  // caller falls back to calling api.cloudflare.com directly.
+  async function cfFetchViaProxy(auth, method, path, body) {
+    var headers = { "x-cf-auth": auth, "x-cf-path": path, "x-cf-method": method };
+    var payload = null;
     if (body instanceof FormData) {
-      // Let the browser set the multipart boundary/content-type.
+      payload = body; // browser sets the multipart content-type
     } else if (body !== undefined && body !== null) {
       headers["Content-Type"] = "application/json";
       payload = JSON.stringify(body);
     }
-    var res;
-    try {
-      res = await fetch("https://api.cloudflare.com/client/v4" + path, {
-        method: method, headers: headers, body: payload
-      });
-    } catch (e) {
-      var netErr = new Error(cfT(lang).networkFail);
-      netErr.network = true;
-      throw netErr;
-    }
+    var res = await fetch("/api/cf-proxy", { method: "POST", headers: headers, body: payload });
+    var text = await res.text();
     var data = null;
-    try { data = await res.json(); } catch (e) { data = null; }
-    if (!res.ok || !data || data.success === false) {
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+    if (data && typeof data.success === "boolean") {
+      return { status: res.status, data: data };
+    }
+    return null;
+  }
+
+  async function cfApiRaw(auth, method, path, body, opts) {
+    opts = opts || {};
+    var lang = opts.lang || "fa";
+    var isForm = body instanceof FormData;
+
+    var result = null;
+    try {
+      result = await cfFetchViaProxy(auth, method, path, body);
+    } catch (e) {
+      result = null; // proxy unreachable (static hosting) -> direct call below
+    }
+
+    if (!result) {
+      var headers = { "Authorization": "Bearer " + auth };
+      var payload = body;
+      if (!isForm && body !== undefined && body !== null) {
+        headers["Content-Type"] = "application/json";
+        payload = JSON.stringify(body);
+      }
+      var res;
+      try {
+        res = await fetch("https://api.cloudflare.com/client/v4" + path, {
+          method: method, headers: headers, body: payload
+        });
+      } catch (e) {
+        var netErr = new Error(cfT(lang).networkFail);
+        netErr.network = true;
+        throw netErr;
+      }
+      var directData = null;
+      try { directData = await res.json(); } catch (e) { directData = null; }
+      result = { status: res.status, data: directData };
+    }
+
+    var data = result.data;
+    if (!data || data.success === false) {
       var e0 = data && data.errors && data.errors[0];
-      var err = new Error(e0 ? (e0.message + " (code " + e0.code + ")") : ("HTTP " + res.status));
-      err.status = res.status;
+      var err = new Error(e0 ? (e0.message + " (code " + e0.code + ")") : ("HTTP " + result.status));
+      err.status = result.status;
       err.cfCode = e0 ? e0.code : undefined;
       throw err;
     }
@@ -971,6 +1008,7 @@
       validateCfInputs: validateCfInputs,
       cfProjectUrl: cfProjectUrl,
       buildActivationHtml: buildActivationHtml,
+      cfApiRaw: cfApiRaw,
       MAX_CF_PAGES: MAX_CF_PAGES
     };
   }

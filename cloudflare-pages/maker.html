@@ -53,7 +53,7 @@
             <p class="hint">
               از <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">داشبورد کلادفلر ← My Profile ← API Tokens ← Create Token ← Custom token</a> بسازید
               با مجوز حساب (Account): <code dir="ltr">Cloudflare Pages → Edit</code> و برای پیدا شدن خودکار Account ID همچنین <code dir="ltr">Account → Read</code>.
-              توکن فقط داخل مرورگر شما می‌ماند و مستقیم برای <code>api.cloudflare.com</code> ارسال می‌شود؛ هیچ‌جا ذخیره نمی‌شود.
+              توکن فقط داخل مرورگر شما می‌ماند و برای <code>api.cloudflare.com</code> ارسال می‌شود (روی Cloudflare Pages از طریق تابع هم‌مبدأ <code>/api/cf-proxy</code> تا محدودیت CORS مرورگر پیش نیاید)؛ هیچ‌جا ذخیره نمی‌شود.
             </p>
           </div>
 
@@ -212,7 +212,7 @@
             <p class="hint">
               Create it at <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom token</a>
               with account permission <code dir="ltr">Cloudflare Pages → Edit</code>, plus <code dir="ltr">Account → Read</code> so the Account ID can be auto-detected.
-              The token never leaves your browser — it goes straight to <code>api.cloudflare.com</code> and is not stored anywhere.
+              The token never leaves your browser — it is sent to <code>api.cloudflare.com</code> (on Cloudflare Pages via the same-origin <code>/api/cf-proxy</code> function, so no browser CORS issue) and is not stored anywhere.
             </p>
           </div>
 

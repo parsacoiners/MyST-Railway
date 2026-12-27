@@ -126,7 +126,7 @@
 **☁️ حالت Cloudflare (مستقیم در کلادفلر):**
 ۱. از داشبورد کلادفلر ← My Profile ← API Tokens یک توکن سفارشی بسازید با مجوز حساب **Cloudflare Pages: Edit** (و برای پیدا شدن خودکار Account ID: **Account: Read**).
 ۲. توکن، **تعداد دلخواه** (۱ تا ۱۰۰) و نام پایه را در صفحه وارد کنید — توکن فقط در مرورگر شما می‌ماند و مستقیم برای `api.cloudflare.com` ارسال می‌شود.
-۳. ابزار به‌ازای هر شماره یک پروژه‌ی Pages می‌سازد و فایل `index.html` را با Direct Upload دیپلوی می‌کند؛ آدرس هر صفحه `<name>.pages.dev` است.
+۳. ابزار به‌ازای هر شماره یک پروژه‌ی Pages می‌سازد و فایل `index.html` را با Direct Upload دیپلوی می‌کند؛ آدرس هر صفحه `<name>.pages.dev` است. روی خودِ Cloudflare Pages درخواست‌های API از طریق Pages Function هم‌مبدأ (`/api/cf-proxy`) رد می‌شوند تا صفحه‌ساز روی `pages.dev` هم بدون مشکل CORS کار کند (روی GitHub Pages/پیش‌نمایش fallback مستقیم به API دارد).
 ۴. **مرحله‌ی دوم — فعال‌سازی خودکار با MystNodes:** توکن MystNodes را هم در فرم بگذارید؛ برای هر اسلات یک صفحه‌ی Activation دیپلوی و یک فایل env خصوصی (دانلود محلی، هرگز داخل صفحه‌ی عمومی) آماده می‌شود. روی هر نود (Railway/VPS) با ست کردن `MYSTNODES_API_KEY` و Redeploy، نود **خودش به MystNodes وصل می‌شود، خودکار claim می‌شود و سرویس‌ها را شروع می‌کند** — توجه: خودِ نود VPN روی Cloudflare اجرا نمی‌شود؛ Cloudflare فقط صفحه‌ی هر اسلات را میزبانی می‌کند.
 
 **🐙 حالت GitHub (در ریپو، برای GitHub Pages):** با توکن Fine-grained گیت‌هاب (فقط همین ریپو، Contents: Read and write) صفحات در پوشه‌ی `cloudflare-pages/generated/` در یک کامیت ساخته می‌شوند.
@@ -261,7 +261,7 @@ Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker
 **☁️ Cloudflare mode (directly on Cloudflare):**
 1. Create a custom API token in the Cloudflare dashboard (My Profile → API Tokens) with account permission **Cloudflare Pages: Edit** (plus **Account: Read** for auto-detecting the Account ID).
 2. Paste the token, **any page count you like** (1–100) and a base name — the token stays in your browser and goes straight to `api.cloudflare.com`.
-3. It creates one Pages project per number and deploys a generated `index.html` via Direct Upload; each page is live at `<name>.pages.dev`.
+3. It creates one Pages project per number and deploys a generated `index.html` via Direct Upload; each page is live at `<name>.pages.dev`. On Cloudflare Pages itself the API calls go through the same-origin Pages Function (`/api/cf-proxy`) so the Maker works on `pages.dev` without browser CORS issues (GitHub Pages/preview fall back to calling the API directly).
 4. **Step 2 — automatic MystNodes activation:** also enter the MystNodes token; each slot gets an Activation page deployed and a private env file prepared (local download only, never inside the public pages). On each node (Railway/VPS), setting `MYSTNODES_API_KEY` and redeploying makes the node **connect to MystNodes by itself, auto-claim, and start its services** — note the VPN node itself does not run on Cloudflare; Cloudflare only hosts each slot's page.
 
 **🐙 GitHub mode (into the repo, for GitHub Pages):** with a fine-grained GitHub token (this repo only, Contents: Read and write) the pages are committed under `cloudflare-pages/generated/` in a single commit.
