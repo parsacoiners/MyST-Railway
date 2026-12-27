@@ -58,9 +58,25 @@ MYST_NODE_URL=https://<your-app>.up.railway.app
 npm install -g wrangler        # یا هر بار با npx اجرا کنید
 npx wrangler login             # یک بار؛ مرورگر باز می‌شود
 npx wrangler pages deploy cloudflare-pages --project-name myst-railway
+# یا فقط:  npx wrangler pages deploy      (خروجی از wrangler.toml ریشه‌ی ریپو خوانده می‌شود)
 ```
 
-اولین بار پروژه ساخته می‌شود؛ دفعات بعد فقط آپلود می‌شود. برای آپدیت سایت کافی است همین دستور را دوباره بزنید.
+اولین بار پروژه ساخته می‌شود؛ دفعات بعد فقط آپلود می‌شود. برای آپدیت سایت کافی است همین دستور را دوباره بزنید. با این روش پوشه‌ی `functions/` (از جمله پروکسی `/api/cf-proxy` صفحه‌ساز) هم همراه سایت منتشر می‌شود و صفحه‌ساز روی `pages.dev` بدون مشکل CORS کار می‌کند.
+
+### روش ۳: روی Netlify (جایگزین رایگان بدون کارت)
+
+۱) در [app.netlify.com](https://app.netlify.com) با گیت‌هاب وارد شوید ← **Add new site → Import an existing project** ← همین ریپو (برنچ `main`).
+۲) تنظیمات از `netlify.toml` ریشه‌ی ریپو خوانده می‌شود: Publish directory = `cloudflare-pages`، Functions directory = `netlify/functions`، Build command خالی ← **Deploy site**. توابع `/api/cf-proxy` و `/api/status` خودکار سرو می‌شوند.
+۳) (اختیاری) متغیر `MYST_NODE_URL` را در Site settings → Environment variables ست کنید و Redeploy بزنید.
+
+روش CLI از ریشه‌ی ریپو:
+
+```bash
+npx netlify link        # یا netlify login + انتخاب سایت
+npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions
+```
+
+> آپلود drag-and-drop در داشبورد، Functions را شامل نمی‌شود؛ برای کار کردن پروکسی صفحه‌ساز از Git یا CLI دیپلوی کنید.
 
 ### 🔧 عیب‌یابی
 
@@ -68,6 +84,7 @@ npx wrangler pages deploy cloudflare-pages --project-name myst-railway
 - **دکمه‌ی «وضعیت نود» خطای پیدا نشدن `/api/status` می‌دهد:** یعنی تابع Pages در خروجی نیست. یا با روش Git دیپلوی کنید (پوشه‌ی `functions` داخل `cloudflare-pages` باشد)، یا با Wrangler دیپلوی کنید. آپلود دستی مستقیم (Direct Upload از داخل داشبورد) ممکن است `functions` را نادیده بگیرد.
 - **وضعیت «ست نشده» برمی‌گردد:** متغیر `MYST_NODE_URL` ست نشده یا روی محیط دیگری (Preview به‌جای Production) ست شده — بعد از اصلاح، Redeploy کنید.
 - **وضعیت خطای اتصال می‌دهد:** نود آفلاین است، یا آدرس اشتباه است، یا Node UI روی آن آدرس بالا نیست. آدرس را مستقیم در مرورگر باز کنید؛ اگر خودش باز نشد، مشکل از نود است نه از این سایت.
+- **صفحه‌ساز روی pages.dev خطای شبکه می‌دهد:** یعنی تابع `/api/cf-proxy` در دیپلوی نیست (آپلود استاتیک دستی). با روش Git یا Wrangler دیپلوی کنید تا `functions/` هم منتشر شود؛ در این حالت درخواست‌ها هم‌مبدأ پروکسی می‌شوند و CORS مطرح نیست.
 
 ---
 

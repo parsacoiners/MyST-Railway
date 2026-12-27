@@ -1,0 +1,42 @@
+# Fly.io deploy config (dashboard-style PaaS, like Cloudflare but real VMs).
+#
+# Honest notes:
+# - Fly.io REQUIRES a payment method (no-card signup is not possible) and
+#   usage is billed per machine-hour (cheapest shared-cpu-1x ≈ a few $/mo).
+# - It CAN run the node 24/7: machine stays up (auto_stop_machines=false),
+#   persistent volume for the identity at /var/lib/mysterium-node.
+# - Rename `app` below to a globally unique name before first deploy.
+#
+# Usage:
+#   fly auth login
+#   fly apps create myst-railway-node        # or: fly launch (uses this file)
+#   fly volumes create myst_data --size 1 --region ams
+#   fly secrets set MYSTNODES_API_KEY=<your key>   # never put it in this file
+#   fly deploy
+#
+# The node auto-claims on MystNodes at boot via MYSTNODES_API_KEY (handled by
+# docker-entrypoint.sh) and starts scraping/data_transfer automatically.
+
+app = "myst-railway-node"
+primary_region = "ams"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  MYST_ACTIVE_SERVICES = "scraping,data_transfer,monitoring"
+
+[[mounts]]
+  source = "myst_data"
+  destination = "/var/lib/mysterium-node"
+
+[http_service]
+  internal_port = 4449
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

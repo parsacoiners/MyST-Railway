@@ -1,0 +1,39 @@
+# Netlify config — deploys the same companion site (cloudflare-pages/)
+# with Netlify Functions backing /api/cf-proxy and /api/status, so the
+# Page Maker works on Netlify exactly like on Cloudflare Pages.
+#
+# Git deploy: Netlify auto-detects this file. Manual settings (if asked):
+#   Base directory:        (repo root)
+#   Publish directory:     cloudflare-pages
+#   Functions directory:   netlify/functions
+#   Build command:         (empty)
+#
+# The free Netlify plan needs no credit card. The Maker's Cloudflare
+# proxy needs NO env vars (the token comes from the Maker UI at runtime);
+# only MYST_NODE_URL is optional (powers the node-status widget):
+#   Site settings → Environment variables → MYST_NODE_URL=https://<your-node-ui>
+
+[build]
+  publish = "cloudflare-pages"
+  functions = "netlify/functions"
+
+# Same-origin API endpoints used by maker.html / index.html.
+# (Netlify Functions live under /.netlify/functions/<name>; these
+# rewrites expose them at the /api/* paths the site already calls.)
+[[redirects]]
+  from = "/api/cf-proxy"
+  to = "/.netlify/functions/cf-proxy"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/status"
+  to = "/.netlify/functions/status"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/netlify-proxy"
+  to = "/.netlify/functions/netlify-proxy"
+  status = 200
+  force = true

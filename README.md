@@ -34,7 +34,8 @@
 | سریع Node UI نود را روی Railway بالا بیاورم | دکمه‌ی **Deploy on Railway** + Volume |
 | نود واقعی VPN بسازم و درآمد بگیرم | `docker-compose.yml` روی VPS |
 | سایت راهنما + وضعیت نود را روی Cloudflare Pages بگذارم | پوشه‌ی [`cloudflare-pages/`](cloudflare-pages/) (بخش ☁️ پایین) |
-| با توکن گیت‌هاب چند صفحه‌ی HTML بسازم و روی GitHub Pages منتشر کنم | صفحه‌ی مخصوص [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) (بخش 📄 پایین) |
+| با توکن API چند صفحه در کلادفلر (یا گیت‌هاب) بسازم | صفحه‌ی مخصوص [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) (بخش 📄 پایین) |
+| سایت را روی Netlify (رایگان، بدون کارت) بالا بیاورم | `netlify.toml` آماده + بخش 🟢 در README |
 | وضعیت نود را از CLI ببینم | `make status` |
 | از identity نود بکاپ بگیرم | `make backup` |
 | نود را آپدیت کنم | `make update` |
@@ -49,7 +50,7 @@
 - 🌐 **Node UI روی دامنه‌ی عمومی** — رابط وب نود روی `https://<your-app>.up.railway.app`.
 - 💰 **حالت درآمد روی Railway** — سرویس‌های پروکسی `scraping`/`data_transfer` (بدون نیاز به TUN) + ثبت خودکار نود روی MystNodescom با متغیر `MYSTNODES_API_KEY`.
 - ☁️ **سایت همراه روی Cloudflare Pages** — صفحه‌ی دوزبانه‌ی راهنما/داشبورد (با دکمه‌ی سوییچ فارسی/English) در پوشه‌ی `cloudflare-pages/`؛ آموزش نصب کامل در [`cloudflare-pages/README.md`](cloudflare-pages/README.md).
-- 📄 **صفحه‌ساز گیت‌هاب روی GitHub Pages** — صفحه‌ی مخصوصی که با توکن شما و تعداد دلخواه، صفحات HTML می‌سازد و در ریپو کامیت می‌کند تا روی GitHub Pages منتشر شوند ([`maker.html`](cloudflare-pages/maker.html)).
+- 📄 **صفحه‌ساز (کلادفلر/گیت‌هاب)** — صفحه‌ی مخصوصی که با توکن API شما و تعداد دلخواه، صفحات می‌سازد: مستقیم در Cloudflare Pages یا در ریپو برای GitHub Pages ([`maker.html`](cloudflare-pages/maker.html)).
 - 💾 **ماندگاری identity** — هویت و keystore نود روی Volume ذخیره می‌شود و با redeploy گم نمی‌شود.
 - 🐧 **نسخه‌ی VPS کامل** — `docker-compose.yml` با `NET_ADMIN` و host networking برای سرویس WireGuard واقعی.
 - 🛠️ **اسکریپت‌های مدیریت** — `status` (وضعیت از Tequila API)، `backup` (بکاپ identity)، `update` (آپدیت ایمیج).
@@ -119,15 +120,44 @@
 
 نود از طریق پرچم‌های CLI و فایل `config.toml` کار می‌کند؛ تنظیمات بیشتر را از داخل Node UI انجام دهید.
 
-### 📄 صفحه‌ساز گیت‌هاب — ساخت چند صفحه HTML روی GitHub Pages
+### 🟢 استقرار روی Netlify (جایگزین رایگان کلادفلر، بدون کارت)
 
-همین سایت روی **GitHub Pages** هم منتشر می‌شود (ورک‌فلو‌ی `.github/workflows/pages.yml` پوشه‌ی `cloudflare-pages/` را از برنچ `main` دیپلوی می‌کند — بعد از merge، کافی است یک بار در Settings → Pages منبع را روی **GitHub Actions** بگذارید؛ ورک‌فلو آن را خودکار هم فعال می‌کند).
+همین سایت را می‌توانید به‌جای Cloudflare Pages روی **Netlify** هم منتشر کنید (پلن رایگان Netlify کارت نمی‌خواهد). فایل `netlify.toml` ریشه‌ی ریپو تنظیمات آماده را دارد: Publish directory = `cloudflare-pages` و Functions = `netlify/functions` که `/api/cf-proxy` و `/api/status` را دقیقاً مثل کلادفلر سرو می‌دهند.
 
-داخل سایت یک **صفحه‌ی مخصوص صفحه‌ساز** هست: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html)
+۱) در [app.netlify.com](https://app.netlify.com) با گیت‌هاب ثبت‌نام کنید ← **Add new site → Import an existing project** ← ریپوی `parsacoiners/MyST-Railway` (برنچ `main` بعد از merge شدن PR ها).
+۲) Netlify خودش `netlify.toml` را می‌خواند؛ اگر دستی پرسید: Build command خالی، Publish directory = `cloudflare-pages`، Functions directory = `netlify/functions` ← **Deploy site**.
+۳) (اختیاری) برای دکمه‌ی وضعیت نود: Site settings → Environment variables → `MYST_NODE_URL=https://<your-app>.up.railway.app` ← Redeploy.
+۴) روش CLI از ریشه‌ی ریپو: `npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions` (بعد از `npx netlify link`).
 
-۱. توکن گیت‌هاب بسازید (Fine-grained، فقط همین ریپو، مجوز **Contents: Read and write**) و در صفحه وارد کنید — توکن فقط در مرورگر شما می‌ماند و مستقیم برای `api.github.com` ارسال می‌شود، هیچ‌جا ذخیره نمی‌شود.
-۲. **تعداد دلخواه** صفحات (۱ تا ۲۰۰)، نام پایه و متن هر صفحه را وارد کنید.
-۳. دکمه‌ی «ساخت صفحات» همه را در **یک کامیت** داخل پوشه‌ی `cloudflare-pages/generated/` می‌سازد؛ بعد از دیپلوی خودکار، هر صفحه روی GitHub Pages (و Cloudflare Pages) با آدرس خودش در دسترس است.
+> ⚠️ دیپلوی drag-and-drop داخل داشبورد، Functions را شامل نمی‌شود و پروکسی `/api/cf-proxy` کار نمی‌کند؛ برای صفحه‌ساز حتماً از Git یا CLI دیپلوی کنید. توجه: Netlify هم مثل کلادفلر فقط میزبان سایت/صفحه‌ساز است؛ خودِ نود درآمدزا روی Netlify اجرا نمی‌شود (روی Railway/VPS اجرا می‌شود — جدول جایگزین‌ها در ادامه).
+
+### 🌐 جایگزین‌های کلادفلر برای اجرای نود (صادقانه)
+
+| پلتفرم | شبیه کلادفلر؟ | کارت می‌خواهد؟ | نود ۲۴/۷؟ | توضیح |
+|---|---|---|---|---|
+| **Netlify / GitHub Pages** | بله (استاتیک + فانکشن) | نه (رایگان) | ❌ | فقط برای سایت/صفحه‌ساز؛ نود روش اجرا نمی‌شود |
+| **Render** | بله (داشبورد PaaS) | برای پلن پولی | ⚠️ رایگان می‌خوابد و دیسک موقت دارد | با `render.yaml` آماده است (پلن Starter + دیسک) |
+| **Fly.io** | بله (داشبورد PaaS) | بله | ✅ | با `fly.toml` آماده است؛ ماشین کوچک چند دلار در ماه |
+| **Railway** | بله | پلن می‌خواهد | ✅ | مسیر اصلی این ریپو (`railway.json`) |
+| **VPS (Hetzner و…) | نه (سرور خام) | بله | ✅ | ارزان‌ترین مسیر واقعی: `docker-compose.yml` + کیت صفحه‌ساز |
+
+هیچ پلتفرم رایگانِ بدون کارت و نامحدودی برای اجرای ۲۴/۷ نود وجود ندارد؛ هر کدام رایگان است یا می‌خوابد، یا دیسک موقت دارد، یا نود روش اجرا نمی‌شود.
+
+### 📄 صفحه‌ساز — ساخت چند صفحه با توکن API (کلادفلر یا گیت‌هاب)
+
+داخل سایت یک **صفحه‌ی مخصوص صفحه‌ساز** هست: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) — دو حالت دارد (پیش‌فرض: کلادفلر):
+
+**☁️ حالت Cloudflare (مستقیم در کلادفلر):**
+۱. از داشبورد کلادفلر ← My Profile ← API Tokens یک توکن سفارشی بسازید با مجوز حساب **Cloudflare Pages: Edit** (و برای پیدا شدن خودکار Account ID: **Account: Read**).
+۲. توکن، **تعداد دلخواه** (۱ تا ۱۰۰) و نام پایه را در صفحه وارد کنید — توکن فقط در مرورگر شما می‌ماند و مستقیم برای `api.cloudflare.com` ارسال می‌شود.
+۳. ابزار به‌ازای هر شماره یک پروژه‌ی Pages می‌سازد و فایل `index.html` را با Direct Upload دیپلوی می‌کند؛ آدرس هر صفحه `<name>.pages.dev` است. روی خودِ Cloudflare Pages درخواست‌های API از طریق Pages Function هم‌مبدأ (`/api/cf-proxy`) رد می‌شوند تا صفحه‌ساز روی `pages.dev` هم بدون مشکل CORS کار کند (روی GitHub Pages/پیش‌نمایش fallback مستقیم به API دارد).
+۴. **مرحله‌ی دوم — فعال‌سازی خودکار با MystNodes:** توکن MystNodes را هم در فرم بگذارید؛ برای هر اسلات یک صفحه‌ی Activation دیپلوی و یک فایل env خصوصی (دانلود محلی، هرگز داخل صفحه‌ی عمومی) آماده می‌شود. روی هر نود (Railway/VPS) با ست کردن `MYSTNODES_API_KEY` و Redeploy، نود **خودش به MystNodes وصل می‌شود، خودکار claim می‌شود و سرویس‌ها را شروع می‌کند** — توجه: خودِ نود VPN روی Cloudflare اجرا نمی‌شود؛ Cloudflare فقط صفحه‌ی هر اسلات را میزبانی می‌کند. برای هر اسلات یک کیت آماده‌ی VPS (`docker-compose.<slot>.yml`) هم در صفحه‌ساز قابل دانلود است؛ کافی است توکن را در فایل `.env` کنارش بگذارید و `docker compose up -d` بزنید.
+
+**🟢 حالت Netlify (مستقیم در Netlify):** یک Personal access token از `app.netlify.com/user/applications` بگیرید و در صفحه‌ساز با تعداد دلخواه وارد کنید؛ ابزار سایت‌ها را می‌سازد و `index.html` را با API روی آن‌ها دیپلوی می‌کند (آدرس `<name>.netlify.app`). روی Cloudflare Pages/Netlify درخواست‌ها از پروکسی هم‌مبدأ `/api/netlify-proxy` رد می‌شوند؛ روی GitHub Pages اتصال مستقیم به API تلاش می‌شود.
+
+**🐙 حالت GitHub (در ریپو، برای GitHub Pages):** با توکن Fine-grained گیت‌هاب (فقط همین ریپو، Contents: Read and write) صفحات در پوشه‌ی `cloudflare-pages/generated/` در یک کامیت ساخته می‌شوند.
+
+> ℹ️ انتشار روی GitHub Pages: ورک‌فلو‌ی `.github/workflows/pages.yml` پوشه‌ی `cloudflare-pages/` را از برنچ `main` دیپلوی می‌کند. فعال‌سازی اولیه‌ی Pages باید **یک بار دستی** انجام شود: Settings → Pages → Build and deployment → Source: **GitHub Actions** (توکن خودکار ورک‌فلو اجازه‌ی ساخت سایت Pages را ندارد).
 
 ### 🐧 استقرار نود واقعی روی VPS (برای کسب درآمد)
 
@@ -250,15 +280,44 @@ Quick version (full آموزش/install guide: [`cloudflare-pages/README.md`](clo
 3. Optional: set env var `MYST_NODE_URL` (Production) to your Node UI URL, e.g. `https://<your-app>.up.railway.app`, then redeploy — this powers the status button.
 4. Or via CLI: `npx wrangler pages deploy cloudflare-pages --project-name myst-railway`
 
-### 📄 GitHub Page Maker — generate HTML pages on GitHub Pages
+### 🟢 Deploy on Netlify (free Cloudflare alternative, no card)
 
-The same site is also published to **GitHub Pages** (`.github/workflows/pages.yml` deploys `cloudflare-pages/` from `main`; after merging, set Settings → Pages source to **GitHub Actions** once — the workflow also enables it automatically).
+The same site can be published on **Netlify** instead of Cloudflare Pages (Netlify's free plan needs no card). The repo-root `netlify.toml` is preconfigured: Publish directory = `cloudflare-pages`, Functions = `netlify/functions`, serving `/api/cf-proxy` and `/api/status` just like on Cloudflare.
 
-Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html)
+1. Sign up at [app.netlify.com](https://app.netlify.com) with GitHub → **Add new site → Import an existing project** → `parsacoiners/MyST-Railway` (branch `main` after the PRs merge).
+2. Netlify reads `netlify.toml` automatically; if asked manually: empty Build command, Publish directory = `cloudflare-pages`, Functions directory = `netlify/functions` → **Deploy site**.
+3. Optional (for the node-status widget): Site settings → Environment variables → `MYST_NODE_URL=https://<your-app>.up.railway.app` → Redeploy.
+4. CLI from the repo root: `npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions` (after `npx netlify link`).
 
-1. Create a GitHub token (fine-grained, this repo only, **Contents: Read and write**) and paste it there — it stays in your browser and goes straight to `api.github.com`; it is never stored.
-2. Enter **any number of pages** (1–200), a base file name, and optional per-page text.
-3. "Create pages" writes them all in **one commit** under `cloudflare-pages/generated/`; after the automatic deploy each page is live on GitHub Pages (and Cloudflare Pages) at its own URL.
+> ⚠️ Dashboard drag-and-drop deploys do not include Functions, so `/api/cf-proxy` won't work that way — use Git or CLI deploy for the Page Maker. Note Netlify, like Cloudflare, only hosts the site/Maker; the earning node itself does not run there (it runs on Railway/VPS — see the alternatives table below).
+
+### 🌐 Cloudflare alternatives for running the node (honest table)
+
+| Platform | Cloudflare-like? | Card required? | 24/7 node? | Notes |
+|---|---|---|---|---|
+| **Netlify / GitHub Pages** | Yes (static + functions) | No (free) | ❌ | Site/Maker hosting only; the node cannot run there |
+| **Render** | Yes (PaaS dashboard) | For paid plans | ⚠️ Free sleeps, ephemeral disk | Ready `render.yaml` (Starter plan + disk) |
+| **Fly.io** | Yes (PaaS dashboard) | Yes | ✅ | Ready `fly.toml`; small machine, a few $/mo |
+| **Railway** | Yes | Plan required | ✅ | This repo's main path (`railway.json`) |
+| **VPS (Hetzner…) | No (raw server) | Yes | ✅ | Cheapest real path: `docker-compose.yml` + Maker kits |
+
+There is no free, no-card, unlimited platform that runs a 24/7 earning node — free ones sleep, have ephemeral disks, or cannot run the node at all.
+
+### 📄 Page Maker — generate pages with an API token (Cloudflare or GitHub)
+
+Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) with two modes (default: Cloudflare):
+
+**☁️ Cloudflare mode (directly on Cloudflare):**
+1. Create a custom API token in the Cloudflare dashboard (My Profile → API Tokens) with account permission **Cloudflare Pages: Edit** (plus **Account: Read** for auto-detecting the Account ID).
+2. Paste the token, **any page count you like** (1–100) and a base name — the token stays in your browser and goes straight to `api.cloudflare.com`.
+3. It creates one Pages project per number and deploys a generated `index.html` via Direct Upload; each page is live at `<name>.pages.dev`. On Cloudflare Pages itself the API calls go through the same-origin Pages Function (`/api/cf-proxy`) so the Maker works on `pages.dev` without browser CORS issues (GitHub Pages/preview fall back to calling the API directly).
+4. **Step 2 — automatic MystNodes activation:** also enter the MystNodes token; each slot gets an Activation page deployed and a private env file prepared (local download only, never inside the public pages). On each node (Railway/VPS), setting `MYSTNODES_API_KEY` and redeploying makes the node **connect to MystNodes by itself, auto-claim, and start its services** — note the VPN node itself does not run on Cloudflare; Cloudflare only hosts each slot's page. Each slot also gets a ready-to-run VPS kit (`docker-compose.<slot>.yml`) downloadable from the Maker — put the token in a neighbouring `.env` and run `docker compose up -d`.
+
+**🟢 Netlify mode (directly on Netlify):** paste a Netlify personal access token (from `app.netlify.com/user/applications`) and any count into the Maker; it creates the sites and deploys `index.html` via the Netlify API (`<name>.netlify.app`). On Cloudflare Pages/Netlify the calls go through the same-origin `/api/netlify-proxy`; on GitHub Pages it tries the API directly.
+
+**🐙 GitHub mode (into the repo, for GitHub Pages):** with a fine-grained GitHub token (this repo only, Contents: Read and write) the pages are committed under `cloudflare-pages/generated/` in a single commit.
+
+> ℹ️ GitHub Pages publishing: `.github/workflows/pages.yml` deploys `cloudflare-pages/` from `main`. Pages must be enabled **once, manually** (Settings → Pages → Build and deployment → Source: **GitHub Actions**) — the workflow's own token is not allowed to create the Pages site.
 
 ### Quick start — VPS (real node)
 
