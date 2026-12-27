@@ -41,4 +41,6 @@ validate: ## Validate JSON / shell / compose files
 	@python3 -m json.tool railway.json > /dev/null && echo "railway.json OK"
 	@sh -n docker-entrypoint.sh && echo "docker-entrypoint.sh OK"
 	@bash -n scripts/*.sh && echo "scripts/*.sh OK"
+	@test -f cloudflare-pages/index.html && echo "cloudflare-pages OK"
+	@test -f cloudflare-pages/maker.html && echo "cloudflare-pages/maker.html OK"
 	@docker compose config -q && echo "docker-compose.yml OK"

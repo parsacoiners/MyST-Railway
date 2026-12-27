@@ -19,6 +19,15 @@ jobs:
           sh -n docker-entrypoint.sh
           bash -n scripts/*.sh
 
+      - name: Validate Pages site + Page Maker logic
+        run: |
+          test -f cloudflare-pages/index.html
+          test -f cloudflare-pages/maker.html
+          node --check cloudflare-pages/assets/app.js
+          node --check cloudflare-pages/assets/maker.js
+          cp cloudflare-pages/functions/api/status.js /tmp/status-check.mjs && node --check /tmp/status-check.mjs
+          node -e "const m=require('./cloudflare-pages/assets/maker.js'); const h=m.buildPageHtml({lang:'fa',index:2,total:5,prefix:'page',customText:'<b>x</b>'}); if(!h.includes('&lt;b&gt;')||h.includes('<b>x</b>')) process.exit(1); if(Buffer.from(m.utf8ToBase64('سلام 🚀'),'base64').toString('utf8')!=='سلام 🚀') process.exit(1); try{m.validateInputs({token:'t',repo:'a/b',branch:'main',count:201,prefix:'page'},'en'); process.exit(1)}catch(e){} console.log('maker logic OK')"
+
       - name: Validate compose file
         run: docker compose config -q
 

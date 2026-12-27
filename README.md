@@ -18,7 +18,12 @@
 
 > **English:** One-click Railway template for a Mysterium Network node (Node UI / Tequila API), plus a Docker Compose setup for a real WireGuard node on a VPS, with backup/status/update scripts.
 
-**🌐 زبان:** فارسی | English
+<p align="center">
+  <a href="#fa"><img src="https://img.shields.io/badge/%F0%9F%87%AE%F0%9F%87%B7%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-6C47FF?style=for-the-badge" alt="فارسی"></a>
+  <a href="#en"><img src="https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-0B0D0E?style=for-the-badge" alt="English"></a>
+</p>
+
+**🌐 زبان / Language:** [🇮🇷 فارسی](#fa) · [🇬🇧 English](#en)
 
 ---
 
@@ -28,6 +33,8 @@
 |---|---|
 | سریع Node UI نود را روی Railway بالا بیاورم | دکمه‌ی **Deploy on Railway** + Volume |
 | نود واقعی VPN بسازم و درآمد بگیرم | `docker-compose.yml` روی VPS |
+| سایت راهنما + وضعیت نود را روی Cloudflare Pages بگذارم | پوشه‌ی [`cloudflare-pages/`](cloudflare-pages/) (بخش ☁️ پایین) |
+| با توکن گیت‌هاب چند صفحه‌ی HTML بسازم و روی GitHub Pages منتشر کنم | صفحه‌ی مخصوص [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) (بخش 📄 پایین) |
 | وضعیت نود را از CLI ببینم | `make status` |
 | از identity نود بکاپ بگیرم | `make backup` |
 | نود را آپدیت کنم | `make update` |
@@ -41,6 +48,8 @@
 - 🚀 **استقرار یک‌کلیکی روی Railway** — با دکمه‌ی Deploy و بدون نیاز به نصب چیزی.
 - 🌐 **Node UI روی دامنه‌ی عمومی** — رابط وب نود روی `https://<your-app>.up.railway.app`.
 - 💰 **حالت درآمد روی Railway** — سرویس‌های پروکسی `scraping`/`data_transfer` (بدون نیاز به TUN) + ثبت خودکار نود روی MystNodescom با متغیر `MYSTNODES_API_KEY`.
+- ☁️ **سایت همراه روی Cloudflare Pages** — صفحه‌ی دوزبانه‌ی راهنما/داشبورد (با دکمه‌ی سوییچ فارسی/English) در پوشه‌ی `cloudflare-pages/`؛ آموزش نصب کامل در [`cloudflare-pages/README.md`](cloudflare-pages/README.md).
+- 📄 **صفحه‌ساز گیت‌هاب روی GitHub Pages** — صفحه‌ی مخصوصی که با توکن شما و تعداد دلخواه، صفحات HTML می‌سازد و در ریپو کامیت می‌کند تا روی GitHub Pages منتشر شوند ([`maker.html`](cloudflare-pages/maker.html)).
 - 💾 **ماندگاری identity** — هویت و keystore نود روی Volume ذخیره می‌شود و با redeploy گم نمی‌شود.
 - 🐧 **نسخه‌ی VPS کامل** — `docker-compose.yml` با `NET_ADMIN` و host networking برای سرویس WireGuard واقعی.
 - 🛠️ **اسکریپت‌های مدیریت** — `status` (وضعیت از Tequila API)، `backup` (بکاپ identity)، `update` (آپدیت ایمیج).
@@ -110,6 +119,16 @@
 
 نود از طریق پرچم‌های CLI و فایل `config.toml` کار می‌کند؛ تنظیمات بیشتر را از داخل Node UI انجام دهید.
 
+### 📄 صفحه‌ساز گیت‌هاب — ساخت چند صفحه HTML روی GitHub Pages
+
+همین سایت روی **GitHub Pages** هم منتشر می‌شود (ورک‌فلو‌ی `.github/workflows/pages.yml` پوشه‌ی `cloudflare-pages/` را از برنچ `main` دیپلوی می‌کند — بعد از merge، کافی است یک بار در Settings → Pages منبع را روی **GitHub Actions** بگذارید؛ ورک‌فلو آن را خودکار هم فعال می‌کند).
+
+داخل سایت یک **صفحه‌ی مخصوص صفحه‌ساز** هست: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html)
+
+۱. توکن گیت‌هاب بسازید (Fine-grained، فقط همین ریپو، مجوز **Contents: Read and write**) و در صفحه وارد کنید — توکن فقط در مرورگر شما می‌ماند و مستقیم برای `api.github.com` ارسال می‌شود، هیچ‌جا ذخیره نمی‌شود.
+۲. **تعداد دلخواه** صفحات (۱ تا ۲۰۰)، نام پایه و متن هر صفحه را وارد کنید.
+۳. دکمه‌ی «ساخت صفحات» همه را در **یک کامیت** داخل پوشه‌ی `cloudflare-pages/generated/` می‌سازد؛ بعد از دیپلوی خودکار، هر صفحه روی GitHub Pages (و Cloudflare Pages) با آدرس خودش در دسترس است.
+
 ### 🐧 استقرار نود واقعی روی VPS (برای کسب درآمد)
 
 نودی که واقعاً VPN می‌سازد باید روی یک VPS لینوکسی اجرا شود (Hetzner، Contabo، …). شرط‌ها: Docker، IP عمومی، و فایروالی که UDP/TCP را باز بگذارد.
@@ -175,11 +194,18 @@ railway volume files download /var/lib/mysterium-node ./myst-backup
 ├── railway.json                   # build/deploy + requiredMountPath
 ├── docker-compose.yml             # نود کامل WireGuard روی VPS
 ├── docker-compose.override.yml.example  # آپدیت خودکار با Watchtower
+├── cloudflare-pages/              # سایت همراه Cloudflare Pages + GitHub Pages
+│   ├── index.html                 # صفحه‌ی دوزبانه با دکمه‌ی سوییچ فارسی/English
+│   ├── maker.html                 # 📄 صفحه‌ی مخصوص صفحه‌ساز گیت‌هاب (توکن + تعداد)
+│   ├── assets/                    # style.css و app.js و maker.js
+│   ├── functions/api/status.js    # Pages Function برای وضعیت نود (MYST_NODE_URL)
+│   └── README.md                  # آموزش نصب Cloudflare Pages
 ├── scripts/
 │   ├── node-status.sh             # داشبورد وضعیت از Tequila API
 │   ├── backup-identity.sh         # بکاپ identity/کیست
 │   └── update.sh                  # آپدیت ایمیج و recreate
 ├── .github/workflows/ci.yml       # CI: JSON/shell/compose/build
+├── .github/workflows/pages.yml    # دیپلوی سایت روی GitHub Pages
 ├── .env.example
 ├── Makefile
 ├── LICENSE                        # MIT
@@ -188,7 +214,11 @@ railway volume files download /var/lib/mysterium-node ./myst-backup
 
 ---
 
+<a id="en"></a>
+
 ## 🇬🇧 English
+
+[🇮🇷 فارسی](#fa) ⬆️
 
 ### What this is
 
@@ -206,6 +236,29 @@ A real Mysterium node needs `CAP_NET_ADMIN` and `--net host` to create WireGuard
 4. Open the public domain → Node UI. Set a strong password on first login.
 
 `PORT` is injected by Railway automatically; the node binds the UI to `0.0.0.0:$PORT`. Optional: `MYST_ACTIVE_SERVICES` overrides the default `scraping,data_transfer,monitoring` (never add `dvpn`/`wireguard` on Railway — they need TUN).
+
+### ☁️ Companion site on Cloudflare Pages (guide + node status)
+
+`cloudflare-pages/` contains a bilingual (FA/EN, with a language switch button) static site you can publish on **Cloudflare Pages**: install guide, income-mode explanation, and a "node status" button backed by a small Pages Function.
+
+> ⚠️ Cloudflare Pages hosts **static sites only** — the Mysterium node does **not** run there (no Docker, no long-lived processes). The node stays on **Railway** or your **VPS**; Pages is just your guide/dashboard page.
+
+Quick version (full آموزش/install guide: [`cloudflare-pages/README.md`](cloudflare-pages/README.md)):
+
+1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, pick `parsacoiners/MyST-Railway`.
+2. Build settings: **Framework preset = None**, **Build command empty**, **Build output directory = `cloudflare-pages`** → Deploy.
+3. Optional: set env var `MYST_NODE_URL` (Production) to your Node UI URL, e.g. `https://<your-app>.up.railway.app`, then redeploy — this powers the status button.
+4. Or via CLI: `npx wrangler pages deploy cloudflare-pages --project-name myst-railway`
+
+### 📄 GitHub Page Maker — generate HTML pages on GitHub Pages
+
+The same site is also published to **GitHub Pages** (`.github/workflows/pages.yml` deploys `cloudflare-pages/` from `main`; after merging, set Settings → Pages source to **GitHub Actions** once — the workflow also enables it automatically).
+
+Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html)
+
+1. Create a GitHub token (fine-grained, this repo only, **Contents: Read and write**) and paste it there — it stays in your browser and goes straight to `api.github.com`; it is never stored.
+2. Enter **any number of pages** (1–200), a base file name, and optional per-page text.
+3. "Create pages" writes them all in **one commit** under `cloudflare-pages/generated/`; after the automatic deploy each page is live on GitHub Pages (and Cloudflare Pages) at its own URL.
 
 ### Quick start — VPS (real node)
 
@@ -248,3 +301,4 @@ Open `http://<vps-ip>:4449`, claim the node in [MMN](https://my.mysterium.networ
 - MMN (claim نود و بونو): <https://my.mysterium.network>
 - ایمیج Docker: <https://hub.docker.com/r/mysteriumnetwork/myst>
 - Railway: <https://railway.com>
+- Cloudflare Pages: <https://pages.cloudflare.com> — آموزش نصب این ریپو: [`cloudflare-pages/README.md`](cloudflare-pages/README.md)

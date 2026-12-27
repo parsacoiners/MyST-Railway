@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyST-Railway | نود Mysterium روی Railway + Cloudflare Pages</title>
+  <meta name="description" content="استقرار نود Mysterium روی Railway (حالت درآمد) + نسخه VPS + سایت همراه روی Cloudflare Pages. آموزش نصب فارسی و English.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lang="fa">
+
+  <header class="topbar">
+    <a class="brand" href="#top">🚀 MyST-Railway</a>
+    <nav class="top-actions" aria-label="Language / زبان">
+      <div class="lang-switch" role="group" aria-label="زبان / Language">
+        <button type="button" class="lang-btn" data-set-lang="fa" aria-pressed="true">🇮🇷 فارسی</button>
+        <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">🇬🇧 English</button>
+      </div>
+      <a class="btn btn-ghost" href="https://github.com/parsacoiners/MyST-Railway" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary" href="https://railway.com/new/template?template=https://github.com/parsacoiners/MyST-Railway" target="_blank" rel="noopener">Deploy on Railway</a>
+    </nav>
+  </header>
+
+  <main class="container" id="top">
+
+    <!-- ======================= فارسی ======================= -->
+    <div data-lang-block="fa" lang="fa">
+
+      <section class="hero">
+        <p class="pill">نود Mysterium روی Railway · حالت درآمد · سایت روی Cloudflare Pages</p>
+        <h1>نود Mysterium را روی Railway بالا بیاور و درآمد داشته باش</h1>
+        <p class="lead">
+          این ریپو یک قالب یک‌کلیکی برای اجرای نود <strong>Mysterium Network</strong> روی Railway است،
+          با سرویس‌های پروکسی درآمدزا (<code>scraping</code> و <code>data_transfer</code>) و ثبت خودکار
+          روی MystNodes. نسخه‌ی کامل WireGuard برای VPS هم داخل همین ریپوست.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="https://railway.com/new/template?template=https://github.com/parsacoiners/MyST-Railway" target="_blank" rel="noopener">🚀 دیپلوی روی Railway</a>
+          <a class="btn btn-ghost btn-lg" href="#install-fa">📖 آموزش نصب</a>
+          <a class="btn btn-ghost btn-lg" href="#status-fa">📡 وضعیت نود</a>
+        </div>
+      </section>
+
+      <section class="grid" aria-label="امکانات">
+        <article class="card">
+          <h3>🌐 Node UI روی Railway</h3>
+          <p>رابط وب نود روی دامنه‌ی عمومی Railway بالا می‌آید؛ identity روی Volume ماندگار می‌ماند و با redeploy گم نمی‌شود.</p>
+        </article>
+        <article class="card">
+          <h3>💰 حالت درآمد</h3>
+          <p>سرویس‌های <code>scraping</code>/<code>data_transfer</code> بدون TUN کار می‌کنند و با متغیر <code>MYSTNODES_API_KEY</code> نود خودکار روی MystNodes ثبت (claim) و درآمد تسویه می‌شود.</p>
+        </article>
+        <article class="card">
+          <h3>🐧 نسخه‌ی کامل VPS</h3>
+          <p>با <code>docker-compose.yml</code> و <code>NET_ADMIN</code> نود واقعی WireGuard اجرا می‌شود؛ برای درآمد واقعی VPN بهترین گزینه است.</p>
+        </article>
+        <article class="card">
+          <h3>☁️ همین صفحه روی Cloudflare Pages</h3>
+          <p>این سایت روی Cloudflare Pages میزبانی می‌شود. توجه: Pages فقط سایت استاتیک است و <strong>نود روی آن اجرا نمی‌شود</strong>؛ نود روی Railway/VPS می‌ماند.</p>
+        </article>
+      </section>
+
+      <section id="install-fa" class="section">
+        <h2>📖 آموزش نصب روی Railway</h2>
+        <ol>
+          <li>روی دکمه‌ی <strong>Deploy on Railway</strong> در بالای صفحه کلیک کنید.</li>
+          <li>یک <strong>Volume</strong> بسازید و آن را روی مسیر <code>/var/lib/mysterium-node</code> mount کنید (حیاتی است؛ بدون آن هویت نود با هر deploy عوض می‌شود).</li>
+          <li>در <a href="https://www.mystnodes.com" target="_blank" rel="noopener">mystnodes.com</a> حساب بسازید، <strong>API key</strong> را از پروفایل بردارید و در Railway ← Variables این متغیر را ست کنید:</li>
+        </ol>
+        <pre dir="ltr"><code>MYSTNODES_API_KEY=&lt;کلید-API-شما&gt;
+# اختیاری — پیش‌فرض همین است:
+MYST_ACTIVE_SERVICES=scraping,data_transfer,monitoring</code></pre>
+        <ol start="4">
+          <li>یک <strong>Redeploy</strong> بزنید، دامنه‌ی عمومی سرویس را باز کنید و هنگام اولین ورود رمز قوی بگذارید.</li>
+          <li>در داشبورد MystNodes آدرس کیف پول MYST خودتان را وارد کنید تا تسویه انجام شود. بلانس را از همان داشبورد ببینید.</li>
+        </ol>
+        <p class="note">⚠️ درآمد روی Railway واقعی ولی ریز است: آی‌پی دیتاسنتر + نبود UDP ورودی یعنی حدود ۰ تا ۱۰ دلار در ماه (برآورد جامعه) — ممکن است از هزینه‌ی پلن Railway هم کمتر باشد. برای درآمد واقعی از VPS استفاده کنید.</p>
+      </section>
+
+      <section class="section">
+        <h2>🐧 نصب نود کامل روی VPS (یک دستور)</h2>
+        <pre dir="ltr"><code>git clone https://github.com/parsacoiners/MyST-Railway.git
+cd MyST-Railway
+cp .env.example .env   # MYSTNODES_API_KEY را در .env بگذارید
+make up
+make status</code></pre>
+        <p>بعد <code>http://&lt;vps-ip&gt;:4449</code> را باز کنید. برای آپدیت خودکار، توضیحات <code>docker-compose.override.yml.example</code> را ببینید.</p>
+      </section>
+
+      <section id="cf-fa" class="section">
+        <h2>☁️ آموزش نصب همین سایت روی Cloudflare Pages</h2>
+        <ol>
+          <li>در <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">داشبورد Cloudflare</a> ← <strong>Workers &amp; Pages</strong> ← <strong>Create application</strong> ← تب <strong>Pages</strong> ← <strong>Connect to Git</strong>، ریپوی <code>parsacoiners/MyST-Railway</code> را انتخاب کنید.</li>
+          <li>تنظیمات بیلد: <strong>Framework preset = None</strong>، <strong>Build command</strong> خالی، <strong>Build output directory = <code>cloudflare-pages</code></strong> ← <strong>Save and Deploy</strong>.</li>
+          <li>(اختیاری، برای دکمه‌ی وضعیت نود) در تنظیمات پروژه ← <strong>Settings → Environment variables</strong> محیط Production، متغیر <code>MYST_NODE_URL</code> را با آدرس Node UI خودتان ست کنید (مثلاً <code>https://&lt;your-app&gt;.up.railway.app</code>) و Redeploy بزنید.</li>
+        </ol>
+        <p>روش CLI هم هست:
+          <code dir="ltr">npx wrangler pages deploy cloudflare-pages --project-name myst-railway</code></p>
+        <p>آموزش کامل قدم‌به‌قدم (فارسی) در ریپو:
+          <a href="https://github.com/parsacoiners/MyST-Railway/blob/main/cloudflare-pages/README.md" target="_blank" rel="noopener">cloudflare-pages/README.md</a></p>
+      </section>
+
+      <section class="section">
+        <h2>📄 صفحه‌ساز گیت‌هاب (ساخت چند صفحه با توکن)</h2>
+        <p>
+          در <strong>صفحه‌ی مخصوص صفحه‌ساز</strong> توکن گیت‌هاب خودتان و <strong>تعداد دلخواه</strong> را وارد کنید؛
+          همان تعداد صفحه‌ی HTML به‌صورت خودکار ساخته و در ریپو کامیت می‌شود و بعد از دیپلوی روی
+          GitHub Pages (و Cloudflare Pages) هر صفحه روی آدرس خودش در دسترس است.
+        </p>
+        <p><a class="btn btn-primary" href="maker.html">باز کردن صفحه‌ساز 📄</a></p>
+        <p class="note">توکن فقط داخل مرورگر شما می‌ماند و مستقیم برای <code>api.github.com</code> ارسال می‌شود؛ هیچ‌جا ذخیره نمی‌شود. راهنمای ساخت توکن محدود (فقط Contents همین ریپو) داخل خود صفحه‌ساز است.</p>
+      </section>
+
+      <section id="status-fa" class="section">
+        <h2>📡 وضعیت نود</h2>
+        <p>اگر متغیر <code>MYST_NODE_URL</code> را در تنظیمات همین سایت روی Cloudflare Pages ست کرده باشید، این دکمه از طریق Pages Function وضعیت Node UI شما را نشان می‌دهد:</p>
+        <button type="button" class="btn btn-primary js-status-btn">بررسی وضعیت نود</button>
+        <pre class="status-out js-status-out" dir="ltr">هنوز بررسی نشده است.</pre>
+      </section>
+
+    </div>
+
+    <!-- ======================= English ======================= -->
+    <div data-lang-block="en" lang="en" hidden>
+
+      <section class="hero">
+        <p class="pill">Mysterium node on Railway · Income mode · Site on Cloudflare Pages</p>
+        <h1>Run a Mysterium node on Railway and earn</h1>
+        <p class="lead">
+          This repo is a one-click template for running a <strong>Mysterium Network</strong> node on Railway,
+          with income-capable proxy services (<code>scraping</code> and <code>data_transfer</code>) and automatic
+          claiming on MystNodes. A full WireGuard node setup for a VPS is included too.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="https://railway.com/new/template?template=https://github.com/parsacoiners/MyST-Railway" target="_blank" rel="noopener">🚀 Deploy on Railway</a>
+          <a class="btn btn-ghost btn-lg" href="#install-en">📖 Install guide</a>
+          <a class="btn btn-ghost btn-lg" href="#status-en">📡 Node status</a>
+        </div>
+      </section>
+
+      <section class="grid" aria-label="Features">
+        <article class="card">
+          <h3>🌐 Node UI on Railway</h3>
+          <p>The node web UI runs on your public Railway domain; the identity lives on a persistent Volume and survives redeploys.</p>
+        </article>
+        <article class="card">
+          <h3>💰 Income mode</h3>
+          <p><code>scraping</code>/<code>data_transfer</code> work without TUN, and with <code>MYSTNODES_API_KEY</code> set the node auto-claims on MystNodes and earnings settle to your wallet.</p>
+        </article>
+        <article class="card">
+          <h3>🐧 Full VPS node</h3>
+          <p><code>docker-compose.yml</code> with <code>NET_ADMIN</code> runs a real WireGuard node — the best option for real VPN income.</p>
+        </article>
+        <article class="card">
+          <h3>☁️ This site on Cloudflare Pages</h3>
+          <p>This page is hosted on Cloudflare Pages. Note: Pages hosts <strong>static sites only</strong> — the node does <strong>not</strong> run there; it stays on Railway/VPS.</p>
+        </article>
+      </section>
+
+      <section id="install-en" class="section">
+        <h2>📖 Install on Railway</h2>
+        <ol>
+          <li>Click <strong>Deploy on Railway</strong> at the top of this page.</li>
+          <li>Create a <strong>Volume</strong> mounted at <code>/var/lib/mysterium-node</code> (critical — otherwise the node identity changes on every deploy).</li>
+          <li>Create an account at <a href="https://www.mystnodes.com" target="_blank" rel="noopener">mystnodes.com</a>, copy your <strong>API key</strong> from your profile, and set this variable in Railway → Variables:</li>
+        </ol>
+        <pre dir="ltr"><code>MYSTNODES_API_KEY=&lt;your-api-key&gt;
+# Optional — this is the default:
+MYST_ACTIVE_SERVICES=scraping,data_transfer,monitoring</code></pre>
+        <ol start="4">
+          <li><strong>Redeploy</strong>, open the public domain, and set a strong password on first login.</li>
+          <li>In the MystNodes dashboard, add your MYST payout wallet address so settlements can be paid out. Track your balance there.</li>
+        </ol>
+        <p class="note">⚠️ Railway income is real but small: a datacenter IP plus no inbound UDP means roughly $0–10/month (community estimates) — possibly less than the Railway plan itself. For real income use a VPS.</p>
+      </section>
+
+      <section class="section">
+        <h2>🐧 Full VPS node (one command)</h2>
+        <pre dir="ltr"><code>git clone https://github.com/parsacoiners/MyST-Railway.git
+cd MyST-Railway
+cp .env.example .env   # put MYSTNODES_API_KEY in .env
+make up
+make status</code></pre>
+        <p>Then open <code>http://&lt;vps-ip&gt;:4449</code>. For automatic image updates see <code>docker-compose.override.yml.example</code>.</p>
+      </section>
+
+      <section id="cf-en" class="section">
+        <h2>☁️ Deploy this site on Cloudflare Pages</h2>
+        <ol>
+          <li>In the <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare dashboard</a> → <strong>Workers &amp; Pages</strong> → <strong>Create application</strong> → <strong>Pages</strong> tab → <strong>Connect to Git</strong>, select the <code>parsacoiners/MyST-Railway</code> repo.</li>
+          <li>Build settings: <strong>Framework preset = None</strong>, <strong>Build command</strong> empty, <strong>Build output directory = <code>cloudflare-pages</code></strong> → <strong>Save and Deploy</strong>.</li>
+          <li>Optional (for the status button): in project <strong>Settings → Environment variables</strong> (Production), set <code>MYST_NODE_URL</code> to your Node UI URL (e.g. <code>https://&lt;your-app&gt;.up.railway.app</code>) and redeploy.</li>
+        </ol>
+        <p>CLI alternative:
+          <code dir="ltr">npx wrangler pages deploy cloudflare-pages --project-name myst-railway</code></p>
+        <p>Full step-by-step guide in the repo:
+          <a href="https://github.com/parsacoiners/MyST-Railway/blob/main/cloudflare-pages/README.md" target="_blank" rel="noopener">cloudflare-pages/README.md</a></p>
+      </section>
+
+      <section class="section">
+        <h2>📄 GitHub Page Maker (create pages with your token)</h2>
+        <p>
+          On the <strong>special Page Maker page</strong>, enter your GitHub token and <strong>any number you like</strong>;
+          that many HTML pages are generated automatically and committed to the repo, then served on GitHub Pages
+          (and Cloudflare Pages) after the deploy.
+        </p>
+        <p><a class="btn btn-primary" href="maker.html">Open the Page Maker 📄</a></p>
+        <p class="note">The token stays in your browser and is sent straight to <code>api.github.com</code>; it is never stored. The Page Maker explains how to create a minimally-scoped token (Contents only, this repo).</p>
+      </section>
+
+      <section id="status-en" class="section">
+        <h2>📡 Node status</h2>
+        <p>If you set <code>MYST_NODE_URL</code> in this site's Cloudflare Pages environment variables, this button checks your Node UI via a Pages Function:</p>
+        <button type="button" class="btn btn-primary js-status-btn">Check node status</button>
+        <pre class="status-out js-status-out" dir="ltr">Not checked yet.</pre>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <span data-lang-block="fa">MyST-Railway (MIT) — نود روی Railway/VPS اجرا می‌شود؛ این صفحه فقط راهنما و داشبورد وضعیت است. · <a href="#fa-top" data-set-lang-link="en">English</a></span>
+    <span data-lang-block="en" hidden>MyST-Railway (MIT) — the node runs on Railway/VPS; this page is only a guide + status dashboard. · <a href="#en-top" data-set-lang-link="fa">فارسی</a></span>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
