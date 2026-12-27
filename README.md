@@ -159,7 +159,7 @@
 
 **🐙 حالت GitHub (در ریپو، برای GitHub Pages):** با توکن Fine-grained گیت‌هاب (فقط همین ریپو، Contents: Read and write) صفحات در پوشه‌ی `cloudflare-pages/generated/` در یک کامیت ساخته می‌شوند.
 
-> ℹ️ انتشار روی GitHub Pages: ورک‌فلو‌ی `.github/workflows/pages.yml` پوشه‌ی `cloudflare-pages/` را از برنچ `main` دیپلوی می‌کند. فعال‌سازی اولیه‌ی Pages باید **یک بار دستی** انجام شود: Settings → Pages → Build and deployment → Source: **GitHub Actions** (توکن خودکار ورک‌فلو اجازه‌ی ساخت سایت Pages را ندارد).
+> ℹ️ انتشار روی GitHub Pages: ورک‌فلو‌ی `.github/workflows/pages.yml` فایل `maker-single-file/index.html` را در ریشه‌ی سایت (`/`) و صفحات ساخته‌شده با حالت GitHub را در `/generated/` از برنچ `main` دیپلوی می‌کند. (در تنظیمات Pages حالت «Deploy from a branch» فقط `/` و `/docs` هست و فولدر دلخواه مثل `maker-single-file` قابل انتخاب نیست؛ برای همین انتخاب فولدر در خودِ ورک‌فلو انجام شده است.) فعال‌سازی اولیه‌ی Pages باید **یک بار دستی** انجام شود: Settings → Pages → Build and deployment → Source: **GitHub Actions** (توکن خودکار ورک‌فلو اجازه‌ی ساخت سایت Pages را ندارد).
 
 ### 🐧 استقرار نود واقعی روی VPS (برای کسب درآمد)
 
@@ -321,7 +321,7 @@ Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker
 
 **🐙 GitHub mode (into the repo, for GitHub Pages):** with a fine-grained GitHub token (this repo only, Contents: Read and write) the pages are committed under `cloudflare-pages/generated/` in a single commit.
 
-> ℹ️ GitHub Pages publishing: `.github/workflows/pages.yml` deploys `cloudflare-pages/` from `main`. Pages must be enabled **once, manually** (Settings → Pages → Build and deployment → Source: **GitHub Actions**) — the workflow's own token is not allowed to create the Pages site.
+> ℹ️ GitHub Pages publishing: `.github/workflows/pages.yml` deploys `maker-single-file/index.html` at the site root (`/`) plus GitHub-mode pages under `/generated/`, from `main`. (Pages' "Deploy from a branch" mode only offers `/` and `/docs` — an arbitrary folder like `maker-single-file` cannot be selected there, so the folder is chosen in the workflow itself.) Pages must be enabled **once, manually** (Settings → Pages → Build and deployment → Source: **GitHub Actions**) — the workflow's own token is not allowed to create the Pages site.
 
 ### Quick start — VPS (real node)
 

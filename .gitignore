@@ -14,6 +14,9 @@ keystore/
 *.log
 logs/
 
+# GitHub Pages assembly output (built in CI by pages.yml)
+_site/
+
 # OS / editor
 .DS_Store
 .idea/
