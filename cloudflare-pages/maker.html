@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>صفحه‌ساز گیت‌هاب | MyST-Railway</title>
-  <meta name="description" content="با توکن گیت‌هاب و تعداد دلخواه، چند صفحه HTML بسازید و روی GitHub Pages منتشر کنید.">
+  <title>صفحه‌ساز | MyST-Railway — Cloudflare + GitHub</title>
+  <meta name="description" content="با توکن API کلادفلر یا گیت‌هاب، هر چند صفحه HTML خواسته باشید بسازید — مستقیم در Cloudflare Pages یا روی GitHub Pages.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -27,15 +27,82 @@
     <!-- ======================= فارسی ======================= -->
     <div data-lang-block="fa" lang="fa">
       <section class="hero">
-        <p class="pill">صفحه‌ی مخصوص · ساخت خودکار صفحات روی GitHub Pages</p>
-        <h1>📄 صفحه‌ساز گیت‌هاب</h1>
+        <p class="pill">صفحه‌ی مخصوص · ساخت خودکار صفحات با توکن</p>
+        <h1>📄 صفحه‌ساز</h1>
         <p class="lead">
-          توکن گیت‌هاب و تعداد دلخواه را وارد کنید؛ همان تعداد صفحه‌ی HTML به‌صورت خودکار ساخته،
-          در ریپو کامیت و بعد از دیپلوی روی GitHub Pages (و Cloudflare Pages) در دسترس قرار می‌گیرد.
+          توکن و تعداد دلخواه را وارد کنید؛ همان تعداد صفحه ساخته و منتشر می‌شود.
+          دو حالت دارد: <strong>Cloudflare</strong> (مستقیم در Cloudflare Pages) و <strong>GitHub</strong> (در ریپو، برای GitHub Pages).
         </p>
       </section>
 
+      <div class="mode-tabs" role="group" aria-label="حالت ساخت">
+        <button type="button" class="btn mode-btn" data-mode="cloudflare" aria-pressed="true">☁️ Cloudflare</button>
+        <button type="button" class="btn mode-btn" data-mode="github" aria-pressed="false">🐙 GitHub</button>
+      </div>
+
+      <!-- حالت کلادفلر -->
+      <div data-mode-panel="cloudflare">
       <section class="section">
+        <h2>☁️ ساخت مستقیم در Cloudflare Pages</h2>
+        <form class="cf-form" novalidate>
+          <div class="field">
+            <label for="cf-token-fa">🔑 توکن API کلادفلر</label>
+            <input id="cf-token-fa" class="cf-token ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="Cloudflare API token…">
+            <label class="check"><input type="checkbox" class="cf-show-token"> نمایش توکن</label>
+            <p class="hint">
+              از <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">داشبورد کلادفلر ← My Profile ← API Tokens ← Create Token ← Custom token</a> بسازید
+              با مجوز حساب (Account): <code dir="ltr">Cloudflare Pages → Edit</code> و برای پیدا شدن خودکار Account ID همچنین <code dir="ltr">Account → Read</code>.
+              توکن فقط داخل مرورگر شما می‌ماند و مستقیم برای <code>api.cloudflare.com</code> ارسال می‌شود؛ هیچ‌جا ذخیره نمی‌شود.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="cf-account-fa">🆔 Account ID (اختیاری)</label>
+            <input id="cf-account-fa" class="cf-account ltr-field" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="خالی بگذارید تا خودکار پیدا شود — از آدرس داشبورد کلادفلر هم برمی‌دارید: dash.cloudflare.com/&lt;ACCOUNT_ID&gt;/…">
+          </div>
+
+          <div class="field">
+            <label for="cf-count-fa">🔢 تعداد صفحات دلخواه</label>
+            <input id="cf-count-fa" class="cf-count ltr-field" type="number" min="1" max="100" value="5" inputmode="numeric">
+            <p class="hint">بین ۱ تا ۱۰۰ پروژه در هر اجرا (سقف پروژه‌های Pages در اکانت). نام‌ها می‌شوند <code dir="ltr">myst-page-1</code>، <code dir="ltr">myst-page-2</code> و…</p>
+          </div>
+
+          <div class="field">
+            <label for="cf-prefix-fa">🏷️ نام پایه پروژه‌ها</label>
+            <input id="cf-prefix-fa" class="cf-prefix ltr-field" type="text" autocomplete="off" spellcheck="false" value="myst-page">
+            <p class="hint">فقط حروف کوچک انگلیسی، عدد و خط تیره؛ باید با حرف شروع شود.</p>
+          </div>
+
+          <div class="field">
+            <label for="cf-branch-fa">🌿 Production branch</label>
+            <input id="cf-branch-fa" class="cf-branch ltr-field" type="text" autocomplete="off" spellcheck="false" value="main">
+          </div>
+
+          <div class="field">
+            <label for="cf-text-fa">✍️ متن صفحه اصلی هر پروژه (اختیاری)</label>
+            <textarea id="cf-text-fa" class="cf-text" rows="3" placeholder="مثلاً: صفحه‌ی ساخته‌شده با صفحه‌ساز MyST-Railway روی Cloudflare Pages"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="cf-deploy" checked> بعد از ساخت پروژه، فایل index.html را هم دیپلوی کنم (صفحه‌ی زنده بالا بیاید)</label>
+            <p class="hint">اگر تیک برداشته شود فقط پروژه‌ی خالی ساخته می‌شود و آدرس آن تا اولین دیپلوی 404 می‌دهد.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg cf-submit">ساخت صفحات در کلادفلر 🚀</button>
+          <p class="hint">لینک هر صفحه (<code dir="ltr">https://name.pages.dev</code>) بعد از ساخت در پایین همین‌جا می‌آید.</p>
+        </form>
+
+        <pre class="cf-log" dir="ltr">آماده است. توکن کلادفلر و تعداد را وارد کنید و «ساخت صفحات در کلادفلر» را بزنید.</pre>
+        <div class="cf-results maker-results"></div>
+      </section>
+      </div>
+
+      <!-- حالت گیت‌هاب -->
+      <div data-mode-panel="github" hidden>
+      <section class="section">
+        <h2>🐙 ساخت در ریپو برای GitHub Pages</h2>
         <form class="maker-form" novalidate>
           <div class="field">
             <label for="token-fa">🔑 توکن گیت‌هاب (PAT)</label>
@@ -78,21 +145,22 @@
             <textarea id="text-fa" class="maker-text" rows="3" placeholder="مثلاً: صفحه‌ی ساخته‌شده با صفحه‌ساز MyST-Railway"></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg maker-submit">ساخت صفحات 🚀</button>
-          <p class="hint">بعد از ساخت، یک دقیقه صبر کنید تا GitHub Pages دیپلوی شود؛ لینک هر صفحه در پایان همین‌جا می‌آید.</p>
+          <button type="submit" class="btn btn-primary btn-lg maker-submit">ساخت صفحات در گیت‌هاب 🚀</button>
+          <p class="hint">بعد از ساخت، GitHub Pages سایت را دوباره دیپلوی می‌کند؛ لینک هر صفحه در پایان همین‌جا می‌آید.</p>
         </form>
 
-        <pre class="maker-log" dir="ltr">آماده است. توکن، ریپو و تعداد را وارد کنید و «ساخت صفحات» را بزنید.</pre>
+        <pre class="maker-log" dir="ltr">آماده است. توکن، ریپو و تعداد را وارد کنید و «ساخت صفحات در گیت‌هاب» را بزنید.</pre>
         <div class="maker-results"></div>
       </section>
+      </div>
 
       <section class="section">
-        <h2>🔐 نکات امنیتی توکن</h2>
+        <h2>🔐 نکات امنیتی توکن‌ها</h2>
         <ul>
           <li>توکن را با هیچ‌کس به اشتراک نگذارید و در گیت کامیت نکنید؛ اگر لو رفت، فوراً باطلش کنید.</li>
-          <li>بهترین گزینه توکن **Fine-grained** محدود به همین یک ریپو با مجوز Contents است؛ توکن کلاسیک با اسکوپ کامل لازم نیست.</li>
+          <li>کلادفلر: توکن سفارشی فقط با مجوز <strong>Cloudflare Pages: Edit</strong> روی اکانت خودتان؛ گیت‌هاب: توکن Fine-grained محدود به همین ریپو با مجوز Contents.</li>
           <li>این صفحه هیچ‌وقت توکن را ذخیره نمی‌کند؛ بعد از کار، تب را ببندید.</li>
-          <li>ساخت صفحات یعنی کامیت در ریپوی شما؛ مطمئن شوید برنچ هدف همان برنچ انتشار سایت است.</li>
+          <li>حجم ساخت‌وساز به سهمیه‌ی اکانت‌تان بستگی دارد (مثلاً سقف پروژه‌های Pages). اگر خطایی دیدید، متن خطا را برایم بفرستید — بدون توکن!</li>
         </ul>
       </section>
     </div>
@@ -100,15 +168,82 @@
     <!-- ======================= English ======================= -->
     <div data-lang-block="en" lang="en" hidden>
       <section class="hero">
-        <p class="pill">Special page · Auto-generate pages on GitHub Pages</p>
-        <h1>📄 GitHub Page Maker</h1>
+        <p class="pill">Special page · Auto-generate pages with your token</p>
+        <h1>📄 Page Maker</h1>
         <p class="lead">
-          Enter your GitHub token and any number you like; that many HTML pages are generated automatically,
-          committed to the repo, and served after the GitHub Pages (and Cloudflare Pages) deploy.
+          Enter a token and any number you like; that many pages are created and published.
+          Two modes: <strong>Cloudflare</strong> (directly on Cloudflare Pages) and <strong>GitHub</strong> (into the repo, for GitHub Pages).
         </p>
       </section>
 
+      <div class="mode-tabs" role="group" aria-label="Creation mode">
+        <button type="button" class="btn mode-btn" data-mode="cloudflare" aria-pressed="true">☁️ Cloudflare</button>
+        <button type="button" class="btn mode-btn" data-mode="github" aria-pressed="false">🐙 GitHub</button>
+      </div>
+
+      <!-- Cloudflare mode -->
+      <div data-mode-panel="cloudflare">
       <section class="section">
+        <h2>☁️ Create directly on Cloudflare Pages</h2>
+        <form class="cf-form" novalidate>
+          <div class="field">
+            <label for="cf-token-en">🔑 Cloudflare API token</label>
+            <input id="cf-token-en" class="cf-token ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="Cloudflare API token…">
+            <label class="check"><input type="checkbox" class="cf-show-token"> Show token</label>
+            <p class="hint">
+              Create it at <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">Cloudflare dashboard → My Profile → API Tokens → Create Token → Custom token</a>
+              with account permission <code dir="ltr">Cloudflare Pages → Edit</code>, plus <code dir="ltr">Account → Read</code> so the Account ID can be auto-detected.
+              The token never leaves your browser — it goes straight to <code>api.cloudflare.com</code> and is not stored anywhere.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="cf-account-en">🆔 Account ID (optional)</label>
+            <input id="cf-account-en" class="cf-account ltr-field" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="Leave empty to auto-detect — or copy it from the dashboard URL: dash.cloudflare.com/&lt;ACCOUNT_ID&gt;/…">
+          </div>
+
+          <div class="field">
+            <label for="cf-count-en">🔢 Number of pages</label>
+            <input id="cf-count-en" class="cf-count ltr-field" type="number" min="1" max="100" value="5" inputmode="numeric">
+            <p class="hint">1 to 100 projects per run (account Pages limit). Names become <code dir="ltr">myst-page-1</code>, <code dir="ltr">myst-page-2</code>, …</p>
+          </div>
+
+          <div class="field">
+            <label for="cf-prefix-en">🏷️ Base project name</label>
+            <input id="cf-prefix-en" class="cf-prefix ltr-field" type="text" autocomplete="off" spellcheck="false" value="myst-page">
+            <p class="hint">Lowercase letters, digits and hyphens only; must start with a letter.</p>
+          </div>
+
+          <div class="field">
+            <label for="cf-branch-en">🌿 Production branch</label>
+            <input id="cf-branch-en" class="cf-branch ltr-field" type="text" autocomplete="off" spellcheck="false" value="main">
+          </div>
+
+          <div class="field">
+            <label for="cf-text-en">✍️ Homepage text for each project (optional)</label>
+            <textarea id="cf-text-en" class="cf-text" rows="3" placeholder="e.g. Generated with the MyST-Railway Page Maker on Cloudflare Pages"></textarea>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="cf-deploy" checked> Also deploy an index.html after creating each project (page goes live)</label>
+            <p class="hint">If unchecked, only empty projects are created and their URLs return 404 until the first deploy.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg cf-submit">Create pages on Cloudflare 🚀</button>
+          <p class="hint">Each page link (<code dir="ltr">https://name.pages.dev</code>) appears below as soon as it is created.</p>
+        </form>
+
+        <pre class="cf-log" dir="ltr">Ready. Enter your Cloudflare token and count, then press "Create pages on Cloudflare".</pre>
+        <div class="cf-results maker-results"></div>
+      </section>
+      </div>
+
+      <!-- GitHub mode -->
+      <div data-mode-panel="github" hidden>
+      <section class="section">
+        <h2>🐙 Create in the repo for GitHub Pages</h2>
         <form class="maker-form" novalidate>
           <div class="field">
             <label for="token-en">🔑 GitHub token (PAT)</label>
@@ -151,21 +286,22 @@
             <textarea id="text-en" class="maker-text" rows="3" placeholder="e.g. Generated with the MyST-Railway Page Maker"></textarea>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg maker-submit">Create pages 🚀</button>
-          <p class="hint">After creation, wait about a minute for the GitHub Pages deploy; each page link appears below.</p>
+          <button type="submit" class="btn btn-primary btn-lg maker-submit">Create pages on GitHub 🚀</button>
+          <p class="hint">After creation, GitHub Pages redeploys the site; each page link appears below.</p>
         </form>
 
-        <pre class="maker-log" dir="ltr">Ready. Enter token, repo and count, then press "Create pages".</pre>
+        <pre class="maker-log" dir="ltr">Ready. Enter token, repo and count, then press "Create pages on GitHub".</pre>
         <div class="maker-results"></div>
       </section>
+      </div>
 
       <section class="section">
         <h2>🔐 Token security notes</h2>
         <ul>
           <li>Never share your token or commit it; revoke it immediately if it leaks.</li>
-          <li>Best choice: a **fine-grained** token scoped to this single repo with Contents permission only — no broad classic token needed.</li>
+          <li>Cloudflare: a custom token with only <strong>Cloudflare Pages: Edit</strong> on your account; GitHub: a fine-grained token scoped to this repo with Contents permission.</li>
           <li>This page never stores the token; close the tab when you are done.</li>
-          <li>Creating pages means committing to your repo — make sure the target branch is the one the site deploys from.</li>
+          <li>Creation is limited by your account quotas (e.g. the Pages project limit). If you hit an error, send me the error text — without the token!</li>
         </ul>
       </section>
     </div>
@@ -173,8 +309,8 @@
   </main>
 
   <footer class="footer">
-    <span data-lang-block="fa">ساخته‌شده با GitHub API از داخل مرورگر شما — توکن هیچ‌وقت از دستگاه‌تان خارج نمی‌شود مگر به api.github.com · <a href="index.html">بازگشت به خانه</a></span>
-    <span data-lang-block="en" hidden>Built with the GitHub API from your browser — your token only ever goes to api.github.com · <a href="index.html">Back to home</a></span>
+    <span data-lang-block="fa">ساخته‌شده با API کلادفلر/گیت‌هاب از داخل مرورگر شما — توکن هیچ‌وقت از دستگاه‌تان خارج نمی‌شود مگر به API همان سرویس · <a href="index.html">بازگشت به خانه</a></span>
+    <span data-lang-block="en" hidden>Built with the Cloudflare/GitHub APIs from your browser — your token only ever goes to that service's API · <a href="index.html">Back to home</a></span>
   </footer>
 
   <script src="assets/app.js"></script>

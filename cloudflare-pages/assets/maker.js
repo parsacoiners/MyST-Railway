@@ -269,9 +269,490 @@
     return "https://" + input.owner + ".github.io/" + input.repo + "/" + rel;
   }
 
+  /* ================= Cloudflare mode =================
+   *
+   * Creates Cloudflare Pages projects with a user API token and deploys a
+   * generated index.html to each via the Direct Upload API:
+   *   verify token → resolve account → list projects → create project(s)
+   *   → GET upload-token (JWT) → POST /pages/assets/upload
+   *   → POST /pages/assets/upsert-hashes → POST .../deployments (multipart)
+   * The asset hash is Cloudflare's/Wrangler's: blake3(base64(bytes)+ext)[:32].
+   * The token is used only for api.cloudflare.com requests from this tab.
+   */
+
+  var MAX_CF_PAGES = 100;
+
+  var CF_TEXT = {
+    fa: {
+      start: "شروع ساخت در کلادفلر…",
+      tokenMissing: "توکن API کلادفلر را وارد کنید.",
+      accountBad: "Account ID باید ۳۲ کاراکتر هگز باشد (یا خالی بگذارید تا خودکار پیدا شود).",
+      accountNotFound: "هیچ اکانتی با این توکن پیدا نشد؛ Account ID را دستی وارد کنید.",
+      countBad: "تعداد باید عدد صحیح بین ۱ تا ۱۰۰ باشد.",
+      prefixBad: "نام پایه باید با حرف کوچک شروع شود و فقط شامل حروف کوچک، عدد و خط تیره باشد (حداکثر ۵۰ کاراکتر).",
+      branchBad: "Production branch را بدون فاصله وارد کنید.",
+      verifyOk: "توکن تأیید شد ✓",
+      tokenInvalid: "توکن نامعتبر است یا منقضی شده؛ یک توکن جدید بسازید.",
+      networkFail: "ارتباط با api.cloudflare.com برقرار نشد (احتمالاً محدودیت CORS مرورگر). جزئیات در کنسول (F12) است.",
+      accountGiven: "استفاده از Account ID واردشده: ",
+      accountAuto: "Account ID پیدا شد: ",
+      accountMulti: "اکانت‌های دیگر این توکن: ",
+      projectsFound: "پروژه‌های موجود در اکانت: ",
+      projectExists: "از قبل هست؛ روی همان دیپلوی می‌شود: ",
+      creating: "در حال ساخت پروژه ",
+      created: "ساخته شد: ",
+      deploying: "در حال دیپلوی index.html برای ",
+      deployed: "دیپلوی شد: ",
+      deployFailed: "پروژه ساخته شد ولی دیپلوی خطا داد — ",
+      createFailed: "ساخت پروژه ناموفق بود — ",
+      upsertWarn: "هشدار: ثبت هش انجام نشد (ادامه می‌دهیم): ",
+      downloadHint: "دانلود index.html برای آپلود دستی",
+      done: "تمام شد! 🎉",
+      failed: "خطا: "
+    },
+    en: {
+      start: "Creating on Cloudflare…",
+      tokenMissing: "Enter your Cloudflare API token.",
+      accountBad: "Account ID must be 32 hex characters (or leave empty for auto-detect).",
+      accountNotFound: "No account found for this token; enter the Account ID manually.",
+      countBad: "Count must be a whole number between 1 and 100.",
+      prefixBad: "Base name must start with a lowercase letter and contain only lowercase letters, digits and hyphens (max 50 chars).",
+      branchBad: "Enter the production branch without spaces.",
+      verifyOk: "Token verified ✓",
+      tokenInvalid: "Token is invalid or expired; create a new one.",
+      networkFail: "Could not reach api.cloudflare.com (likely a browser CORS limit). Details in the console (F12).",
+      accountGiven: "Using the Account ID you entered: ",
+      accountAuto: "Account ID auto-detected: ",
+      accountMulti: "Other accounts for this token: ",
+      projectsFound: "Existing projects in the account: ",
+      projectExists: "Already exists; deploying to it: ",
+      creating: "Creating project ",
+      created: "Created: ",
+      deploying: "Deploying index.html to ",
+      deployed: "Deployed: ",
+      deployFailed: "Project created but the deploy failed — ",
+      createFailed: "Project creation failed — ",
+      upsertWarn: "Warning: hash upsert failed (continuing): ",
+      downloadHint: "Download index.html for manual upload",
+      done: "Done! 🎉",
+      failed: "Error: "
+    }
+  };
+
+  function cfT(lang) {
+    return CF_TEXT[lang === "en" ? "en" : "fa"];
+  }
+
+  /* ---- BLAKE3 (pure JS, unkeyed) — needed for Pages asset hashing ---- */
+  var B3_IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  var B3_MSG_PERM = [2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8];
+  var B3_CHUNK_START = 1, B3_CHUNK_END = 2, B3_PARENT = 4, B3_ROOT = 8;
+
+  function b3rotr(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+
+  function b3g(s, a, b, c, d, mx, my) {
+    s[a] = (s[a] + s[b] + mx) >>> 0; s[d] = b3rotr(s[d] ^ s[a], 16);
+    s[c] = (s[c] + s[d]) >>> 0; s[b] = b3rotr(s[b] ^ s[c], 12);
+    s[a] = (s[a] + s[b] + my) >>> 0; s[d] = b3rotr(s[d] ^ s[a], 8);
+    s[c] = (s[c] + s[d]) >>> 0; s[b] = b3rotr(s[b] ^ s[c], 7);
+  }
+
+  function b3round(s, m) {
+    b3g(s, 0, 4, 8, 12, m[0], m[1]); b3g(s, 1, 5, 9, 13, m[2], m[3]);
+    b3g(s, 2, 6, 10, 14, m[4], m[5]); b3g(s, 3, 7, 11, 15, m[6], m[7]);
+    b3g(s, 0, 5, 10, 15, m[8], m[9]); b3g(s, 1, 6, 11, 12, m[10], m[11]);
+    b3g(s, 2, 7, 8, 13, m[12], m[13]); b3g(s, 3, 4, 9, 14, m[14], m[15]);
+  }
+
+  function b3permute(m) {
+    var out = new Array(16);
+    for (var i = 0; i < 16; i++) out[i] = m[B3_MSG_PERM[i]];
+    return out;
+  }
+
+  function b3compress(cv, blockWords, counter, blockLen, flags) {
+    var s = [cv[0], cv[1], cv[2], cv[3], cv[4], cv[5], cv[6], cv[7],
+      B3_IV[0], B3_IV[1], B3_IV[2], B3_IV[3],
+      counter >>> 0, Math.floor(counter / 4294967296) >>> 0, blockLen >>> 0, flags >>> 0];
+    var m = blockWords.slice(0, 16);
+    for (var r = 0; r < 7; r++) { b3round(s, m); if (r < 6) m = b3permute(m); }
+    var out = new Array(16);
+    for (var i = 0; i < 8; i++) { out[i] = (s[i] ^ s[i + 8]) >>> 0; out[i + 8] = (s[i + 8] ^ cv[i]) >>> 0; }
+    return out;
+  }
+
+  function b3wordsFromBlock(bytes) {
+    var w = new Array(16);
+    var i;
+    for (i = 0; i < 16; i++) w[i] = 0;
+    for (i = 0; i < bytes.length; i++) w[i >> 2] |= bytes[i] << ((i & 3) * 8);
+    for (i = 0; i < 16; i++) w[i] = w[i] >>> 0;
+    return w;
+  }
+
+  function b3chunkOutput(chunk, counter) {
+    var cv = B3_IV.slice();
+    var blocks = Math.max(1, Math.ceil(chunk.length / 64));
+    var out = null;
+    for (var b = 0; b < blocks; b++) {
+      var start = b * 64;
+      var len = chunk.length === 0 ? 0 : Math.min(64, chunk.length - start);
+      var words = b3wordsFromBlock(chunk.subarray(start, start + len));
+      var flags = 0;
+      if (b === 0) flags |= B3_CHUNK_START;
+      if (b === blocks - 1) flags |= B3_CHUNK_END;
+      if (b === blocks - 1) {
+        out = { cv: cv, blockWords: words, counter: counter, blockLen: len, flags: flags };
+      } else {
+        cv = b3compress(cv, words, counter, len, flags).slice(0, 8);
+      }
+    }
+    return out;
+  }
+
+  function b3outputCV(out) {
+    return b3compress(out.cv, out.blockWords, out.counter, out.blockLen, out.flags).slice(0, 8);
+  }
+
+  function b3parentOutput(leftCV, rightCV) {
+    return { cv: B3_IV.slice(), blockWords: leftCV.concat(rightCV), counter: 0, blockLen: 64, flags: B3_PARENT };
+  }
+
+  function b3rootHex(out) {
+    var res = b3compress(out.cv, out.blockWords, out.counter, out.blockLen, out.flags | B3_ROOT);
+    var hex = "";
+    for (var i = 0; i < 8; i++) {
+      var w = res[i] >>> 0;
+      for (var k = 0; k < 4; k++) {
+        var byte = (w >>> (k * 8)) & 0xff;
+        hex += (byte < 16 ? "0" : "") + byte.toString(16);
+      }
+    }
+    return hex;
+  }
+
+  function blake3Hex(bytes) {
+    if (bytes.length <= 1024) return b3rootHex(b3chunkOutput(bytes, 0));
+    var chunks = [];
+    for (var s = 0; s < bytes.length; s += 1024) {
+      chunks.push(bytes.subarray(s, Math.min(s + 1024, bytes.length)));
+    }
+    var stack = [];
+    for (var i = 0; i < chunks.length - 1; i++) {
+      var cv = b3outputCV(b3chunkOutput(chunks[i], i));
+      var total = i + 1;
+      while (total % 2 === 0) {
+        var left = stack.pop();
+        cv = b3outputCV(b3parentOutput(left, cv));
+        total /= 2;
+      }
+      stack.push(cv);
+    }
+    var out = b3chunkOutput(chunks[chunks.length - 1], chunks.length - 1);
+    while (stack.length) {
+      out = b3parentOutput(stack.pop(), b3outputCV(out));
+    }
+    return b3rootHex(out);
+  }
+
+  // Cloudflare/Wrangler Pages asset hash for an .html file.
+  function cfHashForHtml(html) {
+    var payload = new TextEncoder().encode(utf8ToBase64(html) + "html");
+    return blake3Hex(payload).slice(0, 32);
+  }
+
+  function cfProjectUrl(name) {
+    return "https://" + name + ".pages.dev";
+  }
+
+  function validateCfInputs(values, lang) {
+    var msg = cfT(lang);
+    var token = String(values.token || "").trim();
+    if (!token) throw new Error(msg.tokenMissing);
+
+    var accountId = String(values.accountId || "").trim().toLowerCase();
+    if (accountId && !/^[a-f0-9]{32}$/.test(accountId)) throw new Error(msg.accountBad);
+
+    var count = Number(values.count);
+    if (!Number.isInteger(count) || count < 1 || count > MAX_CF_PAGES) throw new Error(msg.countBad);
+
+    var prefix = String(values.prefix || "").trim().toLowerCase();
+    if (!/^[a-z]([a-z0-9-]*[a-z0-9])?$/.test(prefix) || prefix.length > 50) throw new Error(msg.prefixBad);
+
+    var branch = String(values.branch || "").trim();
+    if (!branch || /\s/.test(branch)) throw new Error(msg.branchBad);
+
+    return {
+      token: token,
+      accountId: accountId || null,
+      count: count,
+      prefix: prefix,
+      branch: branch,
+      customText: String(values.customText || "").trim(),
+      deploy: values.deploy !== false
+    };
+  }
+
+  async function cfApiRaw(auth, method, path, body, opts) {
+    opts = opts || {};
+    var lang = opts.lang || "fa";
+    var headers = { "Authorization": "Bearer " + auth };
+    var payload = body;
+    if (body instanceof FormData) {
+      // Let the browser set the multipart boundary/content-type.
+    } else if (body !== undefined && body !== null) {
+      headers["Content-Type"] = "application/json";
+      payload = JSON.stringify(body);
+    }
+    var res;
+    try {
+      res = await fetch("https://api.cloudflare.com/client/v4" + path, {
+        method: method, headers: headers, body: payload
+      });
+    } catch (e) {
+      var netErr = new Error(cfT(lang).networkFail);
+      netErr.network = true;
+      throw netErr;
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || !data || data.success === false) {
+      var e0 = data && data.errors && data.errors[0];
+      var err = new Error(e0 ? (e0.message + " (code " + e0.code + ")") : ("HTTP " + res.status));
+      err.status = res.status;
+      err.cfCode = e0 ? e0.code : undefined;
+      throw err;
+    }
+    return data;
+  }
+
+  async function cfApi(auth, method, path, body, opts) {
+    var data = await cfApiRaw(auth, method, path, body, opts);
+    return data.result;
+  }
+
+  async function cfVerifyToken(token, lang) {
+    try {
+      var r = await cfApi(token, "GET", "/user/tokens/verify", null, { lang: lang });
+      if (!r || r.status !== "active") throw new Error(cfT(lang).tokenInvalid);
+      return r;
+    } catch (e) {
+      if (e.status === 401) throw new Error(cfT(lang).tokenInvalid);
+      throw e;
+    }
+  }
+
+  async function cfResolveAccount(token, accountId, lang, log) {
+    var msg = cfT(lang);
+    if (accountId) { log(msg.accountGiven + accountId); return accountId; }
+    var accounts = await cfApi(token, "GET", "/accounts?per_page=50", null, { lang: lang });
+    if (!accounts || !accounts.length) throw new Error(msg.accountNotFound);
+    var acc = accounts[0];
+    log(msg.accountAuto + acc.name + " (" + acc.id + ")");
+    if (accounts.length > 1) {
+      log(msg.accountMulti + accounts.slice(1).map(function (a) { return a.name + " (" + a.id + ")"; }).join(lang === "fa" ? "، " : ", "));
+    }
+    return acc.id;
+  }
+
+  async function cfListProjectNames(token, accountId, lang) {
+    var names = new Set();
+    var page = 1, totalPages = 1;
+    while (page <= totalPages) {
+      var data = await cfApiRaw(token, "GET",
+        "/accounts/" + accountId + "/pages/projects?per_page=100&page=" + page, null, { lang: lang });
+      (data.result || []).forEach(function (p) { if (p && p.name) names.add(p.name); });
+      totalPages = (data.result_info && data.result_info.total_pages) || 1;
+      page++;
+    }
+    return names;
+  }
+
+  async function cfDeployIndex(token, accountId, projectName, html, branch, lang, log) {
+    var msg = cfT(lang);
+    var b64 = utf8ToBase64(html);
+    var hash = cfHashForHtml(html);
+    var upPath = "/accounts/" + accountId + "/pages/projects/" + projectName + "/upload-token";
+    var ut;
+    try {
+      ut = await cfApi(token, "GET", upPath, null, { lang: lang });
+    } catch (e) {
+      if (e.status === 400 || e.status === 404 || e.status === 405) {
+        ut = await cfApi(token, "POST", upPath, null, { lang: lang });
+      } else { throw e; }
+    }
+    var jwt = ut.jwt;
+    await cfApi(jwt, "POST", "/pages/assets/upload", [{
+      key: hash, value: b64,
+      metadata: { contentType: "text/html; charset=utf-8" },
+      base64: true
+    }], { lang: lang });
+    try {
+      await cfApi(jwt, "POST", "/pages/assets/upsert-hashes", { hashes: [hash] }, { lang: lang });
+    } catch (e) {
+      log(msg.upsertWarn + e.message);
+    }
+    var fd = new FormData();
+    fd.append("branch", branch);
+    fd.append("manifest", JSON.stringify({ "/index.html": hash }));
+    fd.append("commit_dirty", "true");
+    fd.append("commit_message", "Deploy via MyST-Railway Page Maker");
+    return cfApi(token, "POST",
+      "/accounts/" + accountId + "/pages/projects/" + projectName + "/deployments", fd, { lang: lang });
+  }
+
+  async function createCfPages(input, lang, log) {
+    var msg = cfT(lang);
+    await cfVerifyToken(input.token, lang);
+    log(msg.verifyOk);
+
+    var accountId = await cfResolveAccount(input.token, input.accountId, lang, log);
+    var existing = await cfListProjectNames(input.token, accountId, lang);
+    log(msg.projectsFound + existing.size);
+
+    var results = [];
+    for (var i = 1; i <= input.count; i++) {
+      var name = input.prefix + "-" + i;
+      var entry = { name: name, url: cfProjectUrl(name), created: false, exists: false, deployError: null, error: null, html: null };
+      var stage = "create";
+      try {
+        if (existing.has(name)) {
+          entry.exists = true;
+          log(msg.projectExists + name);
+        } else {
+          log(msg.creating + name + " …");
+          await cfApi(input.token, "POST", "/accounts/" + accountId + "/pages/projects",
+            { name: name, production_branch: input.branch }, { lang: lang });
+          entry.created = true;
+          log(msg.created + name + " → " + entry.url);
+        }
+        if (input.deploy) {
+          stage = "deploy";
+          var html = buildPageHtml({
+            lang: lang, index: i, total: input.count, prefix: name, customText: input.customText
+          });
+          entry.html = html;
+          log(msg.deploying + name + " …");
+          var dep = await cfDeployIndex(input.token, accountId, name, html, input.branch, lang, log);
+          log(msg.deployed + name + " → " + (dep && dep.url ? dep.url : entry.url));
+        }
+      } catch (e) {
+        console.error(e);
+        if (stage === "deploy") {
+          entry.deployError = e.message;
+          log(msg.deployFailed + name + " — " + e.message);
+        } else {
+          entry.error = e.message;
+          log(msg.createFailed + name + " — " + e.message);
+        }
+      }
+      results.push(entry);
+    }
+    log(msg.done);
+    return { accountId: accountId, results: results };
+  }
+
+  function initModeTabs() {
+    var saved = null;
+    try { saved = localStorage.getItem("myst-maker-mode"); } catch (e) { /* ignore */ }
+    function setMode(mode) {
+      if (mode !== "cloudflare" && mode !== "github") mode = "cloudflare";
+      document.body.dataset.makerMode = mode;
+      document.querySelectorAll("[data-mode-panel]").forEach(function (p) {
+        p.hidden = p.getAttribute("data-mode-panel") !== mode;
+      });
+      document.querySelectorAll(".mode-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false");
+      });
+      try { localStorage.setItem("myst-maker-mode", mode); } catch (e) { /* ignore */ }
+    }
+    document.querySelectorAll(".mode-btn").forEach(function (b) {
+      b.addEventListener("click", function () { setMode(b.dataset.mode); });
+    });
+    setMode(saved || "cloudflare");
+  }
+
+  function initCfForm() {
+    document.querySelectorAll(".cf-form").forEach(function (form) {
+      var root = form.closest("[data-lang-block]") || document;
+      var logEl = root.querySelector(".cf-log");
+      var resultsEl = root.querySelector(".cf-results");
+      var submitBtn = form.querySelector(".cf-submit");
+      var tokenEl = form.querySelector(".cf-token");
+      var showToggle = form.querySelector(".cf-show-token");
+
+      function log(line) {
+        if (!logEl) return;
+        logEl.textContent += (logEl.textContent.endsWith("\n") || logEl.textContent === "" ? "" : "\n") + line + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      if (showToggle && tokenEl) {
+        showToggle.addEventListener("change", function () {
+          tokenEl.type = showToggle.checked ? "text" : "password";
+        });
+      }
+
+      form.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var lang = document.body.dataset.lang === "en" ? "en" : "fa";
+        var msg = cfT(lang);
+        if (resultsEl) resultsEl.innerHTML = "";
+        if (logEl) logEl.textContent = "";
+        if (submitBtn) submitBtn.disabled = true;
+
+        var input;
+        try {
+          var deployEl = form.querySelector(".cf-deploy");
+          input = validateCfInputs({
+            token: tokenEl ? tokenEl.value : "",
+            accountId: (form.querySelector(".cf-account") || {}).value || "",
+            count: (form.querySelector(".cf-count") || {}).value || "",
+            prefix: (form.querySelector(".cf-prefix") || {}).value || "",
+            branch: (form.querySelector(".cf-branch") || {}).value || "",
+            customText: (form.querySelector(".cf-text") || {}).value || "",
+            deploy: deployEl ? deployEl.checked : true
+          }, lang);
+        } catch (err) {
+          log(msg.failed + err.message);
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
+
+        log(msg.start);
+        try {
+          var out = await createCfPages(input, lang, log);
+          if (resultsEl) {
+            out.results.forEach(function (r) {
+              if (r.error && !r.created && !r.exists) return;
+              var a = document.createElement("a");
+              a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+              a.textContent = r.url;
+              resultsEl.appendChild(a);
+              if (r.deployError && r.html) {
+                var dl = document.createElement("a");
+                dl.href = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
+                dl.download = "index.html";
+                dl.textContent = msg.downloadHint + " (" + r.name + ")";
+                resultsEl.appendChild(dl);
+              }
+            });
+          }
+        } catch (err) {
+          console.error(err);
+          log(msg.failed + err.message);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    });
+  }
+
   /* ---------------- DOM wiring (browser only) ---------------- */
 
   function init() {
+    initModeTabs();
+    initCfForm();
     document.querySelectorAll(".maker-form").forEach(function (form) {
       var root = form.closest("[data-lang-block]") || document;
       var logEl = root.querySelector(".maker-log");
@@ -363,7 +844,12 @@
       validateInputs: validateInputs,
       liveUrl: liveUrl,
       GENERATED_DIR: GENERATED_DIR,
-      MAX_PAGES: MAX_PAGES
+      MAX_PAGES: MAX_PAGES,
+      blake3Hex: blake3Hex,
+      cfHashForHtml: cfHashForHtml,
+      validateCfInputs: validateCfInputs,
+      cfProjectUrl: cfProjectUrl,
+      MAX_CF_PAGES: MAX_CF_PAGES
     };
   }
 })();

@@ -34,7 +34,7 @@
 | سریع Node UI نود را روی Railway بالا بیاورم | دکمه‌ی **Deploy on Railway** + Volume |
 | نود واقعی VPN بسازم و درآمد بگیرم | `docker-compose.yml` روی VPS |
 | سایت راهنما + وضعیت نود را روی Cloudflare Pages بگذارم | پوشه‌ی [`cloudflare-pages/`](cloudflare-pages/) (بخش ☁️ پایین) |
-| با توکن گیت‌هاب چند صفحه‌ی HTML بسازم و روی GitHub Pages منتشر کنم | صفحه‌ی مخصوص [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) (بخش 📄 پایین) |
+| با توکن API چند صفحه در کلادفلر (یا گیت‌هاب) بسازم | صفحه‌ی مخصوص [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) (بخش 📄 پایین) |
 | وضعیت نود را از CLI ببینم | `make status` |
 | از identity نود بکاپ بگیرم | `make backup` |
 | نود را آپدیت کنم | `make update` |
@@ -49,7 +49,7 @@
 - 🌐 **Node UI روی دامنه‌ی عمومی** — رابط وب نود روی `https://<your-app>.up.railway.app`.
 - 💰 **حالت درآمد روی Railway** — سرویس‌های پروکسی `scraping`/`data_transfer` (بدون نیاز به TUN) + ثبت خودکار نود روی MystNodescom با متغیر `MYSTNODES_API_KEY`.
 - ☁️ **سایت همراه روی Cloudflare Pages** — صفحه‌ی دوزبانه‌ی راهنما/داشبورد (با دکمه‌ی سوییچ فارسی/English) در پوشه‌ی `cloudflare-pages/`؛ آموزش نصب کامل در [`cloudflare-pages/README.md`](cloudflare-pages/README.md).
-- 📄 **صفحه‌ساز گیت‌هاب روی GitHub Pages** — صفحه‌ی مخصوصی که با توکن شما و تعداد دلخواه، صفحات HTML می‌سازد و در ریپو کامیت می‌کند تا روی GitHub Pages منتشر شوند ([`maker.html`](cloudflare-pages/maker.html)).
+- 📄 **صفحه‌ساز (کلادفلر/گیت‌هاب)** — صفحه‌ی مخصوصی که با توکن API شما و تعداد دلخواه، صفحات می‌سازد: مستقیم در Cloudflare Pages یا در ریپو برای GitHub Pages ([`maker.html`](cloudflare-pages/maker.html)).
 - 💾 **ماندگاری identity** — هویت و keystore نود روی Volume ذخیره می‌شود و با redeploy گم نمی‌شود.
 - 🐧 **نسخه‌ی VPS کامل** — `docker-compose.yml` با `NET_ADMIN` و host networking برای سرویس WireGuard واقعی.
 - 🛠️ **اسکریپت‌های مدیریت** — `status` (وضعیت از Tequila API)، `backup` (بکاپ identity)، `update` (آپدیت ایمیج).
@@ -119,15 +119,18 @@
 
 نود از طریق پرچم‌های CLI و فایل `config.toml` کار می‌کند؛ تنظیمات بیشتر را از داخل Node UI انجام دهید.
 
-### 📄 صفحه‌ساز گیت‌هاب — ساخت چند صفحه HTML روی GitHub Pages
+### 📄 صفحه‌ساز — ساخت چند صفحه با توکن API (کلادفلر یا گیت‌هاب)
 
-همین سایت روی **GitHub Pages** هم منتشر می‌شود (ورک‌فلو‌ی `.github/workflows/pages.yml` پوشه‌ی `cloudflare-pages/` را از برنچ `main` دیپلوی می‌کند — بعد از merge، کافی است یک بار در Settings → Pages منبع را روی **GitHub Actions** بگذارید؛ ورک‌فلو آن را خودکار هم فعال می‌کند).
+داخل سایت یک **صفحه‌ی مخصوص صفحه‌ساز** هست: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) — دو حالت دارد (پیش‌فرض: کلادفلر):
 
-داخل سایت یک **صفحه‌ی مخصوص صفحه‌ساز** هست: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html)
+**☁️ حالت Cloudflare (مستقیم در کلادفلر):**
+۱. از داشبورد کلادفلر ← My Profile ← API Tokens یک توکن سفارشی بسازید با مجوز حساب **Cloudflare Pages: Edit** (و برای پیدا شدن خودکار Account ID: **Account: Read**).
+۲. توکن، **تعداد دلخواه** (۱ تا ۱۰۰) و نام پایه را در صفحه وارد کنید — توکن فقط در مرورگر شما می‌ماند و مستقیم برای `api.cloudflare.com` ارسال می‌شود.
+۳. ابزار به‌ازای هر شماره یک پروژه‌ی Pages می‌سازد و فایل `index.html` را با Direct Upload دیپلوی می‌کند؛ آدرس هر صفحه `<name>.pages.dev` است.
 
-۱. توکن گیت‌هاب بسازید (Fine-grained، فقط همین ریپو، مجوز **Contents: Read and write**) و در صفحه وارد کنید — توکن فقط در مرورگر شما می‌ماند و مستقیم برای `api.github.com` ارسال می‌شود، هیچ‌جا ذخیره نمی‌شود.
-۲. **تعداد دلخواه** صفحات (۱ تا ۲۰۰)، نام پایه و متن هر صفحه را وارد کنید.
-۳. دکمه‌ی «ساخت صفحات» همه را در **یک کامیت** داخل پوشه‌ی `cloudflare-pages/generated/` می‌سازد؛ بعد از دیپلوی خودکار، هر صفحه روی GitHub Pages (و Cloudflare Pages) با آدرس خودش در دسترس است.
+**🐙 حالت GitHub (در ریپو، برای GitHub Pages):** با توکن Fine-grained گیت‌هاب (فقط همین ریپو، Contents: Read and write) صفحات در پوشه‌ی `cloudflare-pages/generated/` در یک کامیت ساخته می‌شوند.
+
+> ℹ️ انتشار روی GitHub Pages: ورک‌فلو‌ی `.github/workflows/pages.yml` پوشه‌ی `cloudflare-pages/` را از برنچ `main` دیپلوی می‌کند. فعال‌سازی اولیه‌ی Pages باید **یک بار دستی** انجام شود: Settings → Pages → Build and deployment → Source: **GitHub Actions** (توکن خودکار ورک‌فلو اجازه‌ی ساخت سایت Pages را ندارد).
 
 ### 🐧 استقرار نود واقعی روی VPS (برای کسب درآمد)
 
@@ -250,15 +253,18 @@ Quick version (full آموزش/install guide: [`cloudflare-pages/README.md`](clo
 3. Optional: set env var `MYST_NODE_URL` (Production) to your Node UI URL, e.g. `https://<your-app>.up.railway.app`, then redeploy — this powers the status button.
 4. Or via CLI: `npx wrangler pages deploy cloudflare-pages --project-name myst-railway`
 
-### 📄 GitHub Page Maker — generate HTML pages on GitHub Pages
+### 📄 Page Maker — generate pages with an API token (Cloudflare or GitHub)
 
-The same site is also published to **GitHub Pages** (`.github/workflows/pages.yml` deploys `cloudflare-pages/` from `main`; after merging, set Settings → Pages source to **GitHub Actions** once — the workflow also enables it automatically).
+Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) with two modes (default: Cloudflare):
 
-Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html)
+**☁️ Cloudflare mode (directly on Cloudflare):**
+1. Create a custom API token in the Cloudflare dashboard (My Profile → API Tokens) with account permission **Cloudflare Pages: Edit** (plus **Account: Read** for auto-detecting the Account ID).
+2. Paste the token, **any page count you like** (1–100) and a base name — the token stays in your browser and goes straight to `api.cloudflare.com`.
+3. It creates one Pages project per number and deploys a generated `index.html` via Direct Upload; each page is live at `<name>.pages.dev`.
 
-1. Create a GitHub token (fine-grained, this repo only, **Contents: Read and write**) and paste it there — it stays in your browser and goes straight to `api.github.com`; it is never stored.
-2. Enter **any number of pages** (1–200), a base file name, and optional per-page text.
-3. "Create pages" writes them all in **one commit** under `cloudflare-pages/generated/`; after the automatic deploy each page is live on GitHub Pages (and Cloudflare Pages) at its own URL.
+**🐙 GitHub mode (into the repo, for GitHub Pages):** with a fine-grained GitHub token (this repo only, Contents: Read and write) the pages are committed under `cloudflare-pages/generated/` in a single commit.
+
+> ℹ️ GitHub Pages publishing: `.github/workflows/pages.yml` deploys `cloudflare-pages/` from `main`. Pages must be enabled **once, manually** (Settings → Pages → Build and deployment → Source: **GitHub Actions**) — the workflow's own token is not allowed to create the Pages site.
 
 ### Quick start — VPS (real node)
 
