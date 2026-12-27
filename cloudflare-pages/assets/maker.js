@@ -170,6 +170,70 @@
     ].join("\n");
   }
 
+  // Per-slot activation landing page deployed to each Cloudflare project.
+  // SECURITY BY DESIGN: this builder never accepts or embeds any token —
+  // the MystNodes key stays local (env file download in the Maker tab only).
+  // The real auto-activation happens on the node itself: when a node boots
+  // with MYSTNODES_API_KEY in its env, it signs a claim request to MystNodes
+  // and starts its services automatically (see docker-entrypoint.sh).
+  function buildActivationHtml(opts) {
+    var lang = opts.lang === "en" ? "en" : "fa";
+    var fa = lang === "fa";
+    var dir = fa ? "rtl" : "ltr";
+    var slot = escapeHtml(opts.slotName);
+    var counter = fa
+      ? "اسلات نود " + opts.index + " از " + opts.total
+      : "Node slot " + opts.index + " of " + opts.total;
+    var title = slot + (fa ? " | فعال‌سازی نود" : " | Node activation");
+    var steps = fa ? [
+      "با دکمه‌ی زیر روی Railway یک سرویس بسازید (یا روی VPS با docker-compose.yml).",
+      "یک Volume روی مسیر /var/lib/mysterium-node وصل کنید.",
+      "در Variables این متغیر را بگذارید: MYSTNODES_API_KEY=<توکن MystNodes شما> — همان توکنی که در صفحه‌ساز زدید و در فایل env دانلودی هم هست.",
+      "Redeploy کنید: نود خودش به MystNodes وصل می‌شود، خودکار claim می‌شود و سرویس‌های درآمدزا (scraping / data_transfer) شروع به کار می‌کنند. بعد از آن فقط بلانس را در داشبورد MystNodes ببینید."
+    ] : [
+      "Create a service on Railway with the button below (or use docker-compose.yml on a VPS).",
+      "Attach a Volume at /var/lib/mysterium-node.",
+      "Set this variable: MYSTNODES_API_KEY=<your MystNodes token> — the same token you entered in the Page Maker (also in the downloaded env file).",
+      "Redeploy: the node connects to MystNodes by itself, auto-claims, and starts its earning services (scraping / data_transfer). Then just watch your balance in the MystNodes dashboard."
+    ];
+    var stepsHtml = steps.map(function (s) { return "<li>" + escapeHtml(s) + "</li>"; }).join("");
+    var dateStr = new Date().toISOString();
+    return [
+      "<!DOCTYPE html>",
+      '<html lang="' + lang + '" dir="' + dir + '">',
+      "<head>",
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      "<title>" + escapeHtml(title) + "</title>",
+      "<style>",
+      "body{margin:0;font-family:Segoe UI,Tahoma,Arial,sans-serif;background:#0b0d12;color:#eef1f8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}",
+      ".card{max-width:680px;width:100%;background:#171b28;border:1px solid #262c40;border-radius:16px;padding:28px}",
+      ".badge{display:inline-block;background:#6c47ff;color:#fff;border-radius:999px;padding:4px 14px;font-size:.9rem}",
+      ".btn{display:inline-block;background:linear-gradient(135deg,#6c47ff,#8b5bff);color:#fff;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:700;margin-top:8px}",
+      ".alt{background:#131722;border:1px solid #262c40;color:#00d4a6}",
+      ".meta{color:#a7b0c5;font-size:.9rem}",
+      "code{direction:ltr;background:#0a0c11;border:1px solid #262c40;border-radius:6px;padding:1px 6px;font-size:.9em}",
+      "a{color:#00d4a6}",
+      "</style>",
+      "</head>",
+      "<body>",
+      '<main class="card">',
+      '<p class="badge">' + escapeHtml(counter) + "</p>",
+      "<h1>" + slot + "</h1>",
+      "<p>" + escapeHtml(fa
+        ? "این صفحه برای یک اسلات نود ساخته شده است. Cloudflare فقط میزبان این صفحه است؛ خودِ نود VPN روی Railway/VPS اجرا می‌شود و با توکن MystNodes به‌صورت خودکار وصل، claim و فعال می‌شود."
+        : "This page belongs to one node slot. Cloudflare only hosts this page; the VPN node itself runs on Railway/VPS and connects, claims and activates automatically with the MystNodes token.") + "</p>",
+      "<ol>" + stepsHtml + "</ol>",
+      '<p><a class="btn" href="https://railway.com/new/template?template=https://github.com/parsacoiners/MyST-Railway" target="_blank" rel="noopener">' + (fa ? "🚀 استقرار روی Railway" : "🚀 Deploy on Railway") + "</a> ",
+      '<a class="btn alt" href="https://parsacoiners.github.io/MyST-Railway/maker.html" target="_blank" rel="noopener">' + (fa ? "📄 صفحه‌ساز" : "📄 Page Maker") + "</a></p>",
+      '<p class="meta">' + escapeHtml(dateStr) + "</p>",
+      "</main>",
+      "</body>",
+      "</html>",
+      ""
+    ].join("\n");
+  }
+
   function friendlyError(err, lang) {
     var msg = t(lang);
     if (err && err.status === 401) return msg.badCredentials;
@@ -308,6 +372,12 @@
       upsertWarn: "هشدار: ثبت هش انجام نشد (ادامه می‌دهیم): ",
       downloadHint: "دانلود index.html برای آپلود دستی",
       done: "تمام شد! 🎉",
+      mystnodesBad: "توکن MystNodes خیلی کوتاه است (حداقل ۸ کاراکتر).",
+      activateStart: "مرحله ۲ — آماده‌سازی فعال‌سازی خودکار همه‌ی اسلات‌ها با MystNodes…",
+      slotReady: "اسلات آماده اتصال خودکار به MystNodes: ",
+      envHintLog: "کلید فقط همین‌جا (مرورگر شما) نشان داده می‌شود؛ داخل صفحه‌ی عمومی منتشر نمی‌شود",
+      envDownload: "دانلود فایل env فعال‌سازی MystNodes (خصوصی، فقط روی دستگاه شما)",
+      noKeyWarn: "توکن MystNodes وارد نشد؛ صفحات فعال‌سازی بدون کلید ساخته شدند (کلید را بعداً روی هر نود بگذارید).",
       failed: "خطا: "
     },
     en: {
@@ -335,6 +405,12 @@
       upsertWarn: "Warning: hash upsert failed (continuing): ",
       downloadHint: "Download index.html for manual upload",
       done: "Done! 🎉",
+      mystnodesBad: "MystNodes token is too short (minimum 8 characters).",
+      activateStart: "Step 2 — preparing automatic MystNodes activation for all slots…",
+      slotReady: "Slot ready for auto-connect to MystNodes: ",
+      envHintLog: "key shown only here in your browser; never published inside the public page",
+      envDownload: "Download the MystNodes activation env file (private, local only)",
+      noKeyWarn: "No MystNodes token entered; activation pages were created without a key (set it on each node later).",
       failed: "Error: "
     }
   };
@@ -482,6 +558,9 @@
     var branch = String(values.branch || "").trim();
     if (!branch || /\s/.test(branch)) throw new Error(msg.branchBad);
 
+    var mystnodesKey = String(values.mystnodesKey || "").trim();
+    if (mystnodesKey && mystnodesKey.length < 8) throw new Error(msg.mystnodesBad);
+
     return {
       token: token,
       accountId: accountId || null,
@@ -489,7 +568,9 @@
       prefix: prefix,
       branch: branch,
       customText: String(values.customText || "").trim(),
-      deploy: values.deploy !== false
+      deploy: values.deploy !== false,
+      mystnodesKey: mystnodesKey,
+      activate: values.activate !== false
     };
   }
 
@@ -628,9 +709,9 @@
         }
         if (input.deploy) {
           stage = "deploy";
-          var html = buildPageHtml({
-            lang: lang, index: i, total: input.count, prefix: name, customText: input.customText
-          });
+          var html = input.activate
+            ? buildActivationHtml({ lang: lang, index: i, total: input.count, slotName: name })
+            : buildPageHtml({ lang: lang, index: i, total: input.count, prefix: name, customText: input.customText });
           entry.html = html;
           log(msg.deploying + name + " …");
           var dep = await cfDeployIndex(input.token, accountId, name, html, input.branch, lang, log);
@@ -647,6 +728,19 @@
         }
       }
       results.push(entry);
+    }
+    if (input.activate) {
+      log(msg.activateStart);
+      if (input.mystnodesKey) {
+        var masked = "****" + input.mystnodesKey.slice(-4);
+        results.forEach(function (r) {
+          if (r.created || r.exists) {
+            log(msg.slotReady + r.name + " → MYSTNODES_API_KEY=" + masked + " (" + msg.envHintLog + ")");
+          }
+        });
+      } else {
+        log(msg.noKeyWarn);
+      }
     }
     log(msg.done);
     return { accountId: accountId, results: results };
@@ -680,6 +774,8 @@
       var submitBtn = form.querySelector(".cf-submit");
       var tokenEl = form.querySelector(".cf-token");
       var showToggle = form.querySelector(".cf-show-token");
+      var mystEl = form.querySelector(".cf-mystnodes");
+      var showMystToggle = form.querySelector(".cf-show-mystnodes");
 
       function log(line) {
         if (!logEl) return;
@@ -690,6 +786,11 @@
       if (showToggle && tokenEl) {
         showToggle.addEventListener("change", function () {
           tokenEl.type = showToggle.checked ? "text" : "password";
+        });
+      }
+      if (showMystToggle && mystEl) {
+        showMystToggle.addEventListener("change", function () {
+          mystEl.type = showMystToggle.checked ? "text" : "password";
         });
       }
 
@@ -711,7 +812,9 @@
             prefix: (form.querySelector(".cf-prefix") || {}).value || "",
             branch: (form.querySelector(".cf-branch") || {}).value || "",
             customText: (form.querySelector(".cf-text") || {}).value || "",
-            deploy: deployEl ? deployEl.checked : true
+            deploy: deployEl ? deployEl.checked : true,
+            mystnodesKey: (form.querySelector(".cf-mystnodes") || {}).value || "",
+            activate: form.querySelector(".cf-activate") ? form.querySelector(".cf-activate").checked : true
           }, lang);
         } catch (err) {
           log(msg.failed + err.message);
@@ -737,6 +840,24 @@
                 resultsEl.appendChild(dl);
               }
             });
+            if (input.mystnodesKey) {
+              // Local-only download: the key is never deployed into any page.
+              var envText = [
+                "# MyST-Railway Page Maker - MystNodes activation env (KEEP PRIVATE)",
+                "# Set MYSTNODES_API_KEY on EACH node (Railway Variables or VPS .env),",
+                "# then redeploy/start: the node connects to MystNodes by itself,",
+                "# auto-claims, and starts its earning services automatically.",
+                "# Slots created: " + out.results.map(function (r) { return r.name; }).join(", "),
+                "MYSTNODES_API_KEY=" + input.mystnodesKey,
+                "MYST_ACTIVE_SERVICES=scraping,data_transfer,monitoring",
+                ""
+              ].join("\n");
+              var envA = document.createElement("a");
+              envA.href = URL.createObjectURL(new Blob([envText], { type: "text/plain" }));
+              envA.download = "mystnodes-activation.env";
+              envA.textContent = msg.envDownload;
+              resultsEl.appendChild(envA);
+            }
           }
         } catch (err) {
           console.error(err);
@@ -849,6 +970,7 @@
       cfHashForHtml: cfHashForHtml,
       validateCfInputs: validateCfInputs,
       cfProjectUrl: cfProjectUrl,
+      buildActivationHtml: buildActivationHtml,
       MAX_CF_PAGES: MAX_CF_PAGES
     };
   }

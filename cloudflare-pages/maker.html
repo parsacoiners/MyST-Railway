@@ -86,6 +86,23 @@
           </div>
 
           <div class="field">
+            <label for="cf-myst-fa">🔑 توکن MystNodes — مرحله ۲ (اختیاری)</label>
+            <input id="cf-myst-fa" class="cf-mystnodes ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="MYSTNODES_API_KEY…">
+            <label class="check"><input type="checkbox" class="cf-show-mystnodes"> نمایش توکن</label>
+            <p class="hint">
+              مرحله‌ی بعد از ساخت صفحات: با این توکن، برای هر صفحه یک اسلات نود با <strong>فعال‌سازی خودکار</strong> آماده می‌شود —
+              صفحه‌ی فعال‌سازی همان اسلات دیپلوی و یک فایل env خصوصی (فقط دانلود محلی، برای Railway/VPS) ساخته می‌شود تا نود به‌محض بالا آمدن
+              <strong>خودش به MystNodes وصل شود، خودکار claim شود و سرویس VPN/پروکسی را شروع کند</strong>.
+              توکن داخل صفحات عمومی منتشر <strong>نمی‌شود</strong>.
+            </p>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="cf-activate" checked> فعال‌سازی خودکار همه‌ی اسلات‌ها با MystNodes (صفحه‌ی Activation برای هر نود + فایل env محلی)</label>
+          </div>
+
+          <div class="field">
             <label class="check"><input type="checkbox" class="cf-deploy" checked> بعد از ساخت پروژه، فایل index.html را هم دیپلوی کنم (صفحه‌ی زنده بالا بیاید)</label>
             <p class="hint">اگر تیک برداشته شود فقط پروژه‌ی خالی ساخته می‌شود و آدرس آن تا اولین دیپلوی 404 می‌دهد.</p>
           </div>
@@ -160,6 +177,7 @@
           <li>توکن را با هیچ‌کس به اشتراک نگذارید و در گیت کامیت نکنید؛ اگر لو رفت، فوراً باطلش کنید.</li>
           <li>کلادفلر: توکن سفارشی فقط با مجوز <strong>Cloudflare Pages: Edit</strong> روی اکانت خودتان؛ گیت‌هاب: توکن Fine-grained محدود به همین ریپو با مجوز Contents.</li>
           <li>این صفحه هیچ‌وقت توکن را ذخیره نمی‌کند؛ بعد از کار، تب را ببندید.</li>
+          <li>توکن <strong>MystNodes</strong> داخل صفحات عمومی دیپلوی‌شده نوشته نمی‌شود؛ فایل env آن فقط به‌صورت دانلود محلی روی دستگاه خودتان ساخته می‌شود. آن فایل را هم مثل توکن نگه دارید.</li>
           <li>حجم ساخت‌وساز به سهمیه‌ی اکانت‌تان بستگی دارد (مثلاً سقف پروژه‌های Pages). اگر خطایی دیدید، متن خطا را برایم بفرستید — بدون توکن!</li>
         </ul>
       </section>
@@ -224,6 +242,23 @@
           <div class="field">
             <label for="cf-text-en">✍️ Homepage text for each project (optional)</label>
             <textarea id="cf-text-en" class="cf-text" rows="3" placeholder="e.g. Generated with the MyST-Railway Page Maker on Cloudflare Pages"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cf-myst-en">🔑 MystNodes token — step 2 (optional)</label>
+            <input id="cf-myst-en" class="cf-mystnodes ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="MYSTNODES_API_KEY…">
+            <label class="check"><input type="checkbox" class="cf-show-mystnodes"> Show token</label>
+            <p class="hint">
+              The step after creating the Cloudflare pages: with this token, every page gets a node slot with
+              <strong>automatic activation</strong> — an activation page is deployed for the slot and a private local env file
+              (for Railway/VPS) is generated, so when the node boots it <strong>connects to MystNodes by itself, auto-claims,
+              and starts its VPN/proxy service</strong>. The token is <strong>never</strong> published inside the public pages.
+            </p>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="cf-activate" checked> Auto-activate all slots with MystNodes (Activation page per node + local env file)</label>
           </div>
 
           <div class="field">
@@ -301,6 +336,7 @@
           <li>Never share your token or commit it; revoke it immediately if it leaks.</li>
           <li>Cloudflare: a custom token with only <strong>Cloudflare Pages: Edit</strong> on your account; GitHub: a fine-grained token scoped to this repo with Contents permission.</li>
           <li>This page never stores the token; close the tab when you are done.</li>
+          <li>The <strong>MystNodes</strong> token is never written into the deployed public pages; its env file is generated as a local download on your device only. Guard that file like a token.</li>
           <li>Creation is limited by your account quotas (e.g. the Pages project limit). If you hit an error, send me the error text — without the token!</li>
         </ul>
       </section>
