@@ -36,8 +36,10 @@ jobs:
       - name: Validate single-file Maker is in sync
         run: |
           test -f maker-single-file/index.html
+          test -f index.html
+          test -f docs/index.html
           python3 scripts/build-maker-single.py
-          git diff --exit-code -- maker-single-file/index.html
+          git diff --exit-code -- maker-single-file/index.html index.html docs/index.html
           grep -q 'src="assets/' maker-single-file/index.html && exit 1 || true
           grep -q 'href="index.html"' maker-single-file/index.html && exit 1 || true
           echo 'single-file maker OK'
