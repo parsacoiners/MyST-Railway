@@ -170,6 +170,44 @@
     ].join("\n");
   }
 
+  // Ready-to-run VPS kit (docker-compose) for one node slot. The MystNodes
+  // key is referenced via ${MYSTNODES_API_KEY} from a local .env file — it is
+  // never written into this file. On boot the node auto-claims on MystNodes
+  // and starts its scraping/data_transfer services.
+  function buildSlotCompose(slotName) {
+    var safe = String(slotName || "slot").replace(/[^a-z0-9-]/g, "-").replace(/^-+|-+$/g, "") || "slot";
+    return [
+      "# MyST-Railway node slot: " + safe,
+      "# VPS kit. Put MYSTNODES_API_KEY in a .env file next to this compose, then:",
+      "#   docker compose -f docker-compose." + safe + ".yml up -d",
+      "# The node connects to MystNodes by itself at boot, auto-claims, and",
+      "# starts its earning services (scraping/data_transfer).",
+      "services:",
+      "  myst-" + safe + ":",
+      "    image: mysteriumnetwork/myst:latest",
+      "    container_name: myst-" + safe,
+      "    restart: unless-stopped",
+      "    cap_add:",
+      "      - NET_ADMIN",
+      "    network_mode: host",
+      "    environment:",
+      "      - MYSTNODES_API_KEY=${MYSTNODES_API_KEY:?set MYSTNODES_API_KEY in .env}",
+      "    volumes:",
+      "      - myst-data-" + safe + ":/var/lib/mysterium-node",
+      "    command:",
+      "      - --mmn.api-key=${MYSTNODES_API_KEY}",
+      "      - --ui.address=0.0.0.0",
+      "      - --ui.port=4449",
+      "      - service",
+      "      - --agreed-terms-and-conditions",
+      "      - --active-services=scraping,data_transfer,monitoring",
+      "",
+      "volumes:",
+      "  myst-data-" + safe + ":",
+      ""
+    ].join("\n");
+  }
+
   // Per-slot activation landing page deployed to each Cloudflare project.
   // SECURITY BY DESIGN: this builder never accepts or embeds any token —
   // the MystNodes key stays local (env file download in the Maker tab only).
@@ -377,6 +415,7 @@
       slotReady: "اسلات آماده اتصال خودکار به MystNodes: ",
       envHintLog: "کلید فقط همین‌جا (مرورگر شما) نشان داده می‌شود؛ داخل صفحه‌ی عمومی منتشر نمی‌شود",
       envDownload: "دانلود فایل env فعال‌سازی MystNodes (خصوصی، فقط روی دستگاه شما)",
+      kitDownload: "دانلود کیت VPS این اسلات (docker-compose)",
       noKeyWarn: "توکن MystNodes وارد نشد؛ صفحات فعال‌سازی بدون کلید ساخته شدند (کلید را بعداً روی هر نود بگذارید).",
       failed: "خطا: "
     },
@@ -410,6 +449,7 @@
       slotReady: "Slot ready for auto-connect to MystNodes: ",
       envHintLog: "key shown only here in your browser; never published inside the public page",
       envDownload: "Download the MystNodes activation env file (private, local only)",
+      kitDownload: "Download VPS node kit for this slot (docker-compose)",
       noKeyWarn: "No MystNodes token entered; activation pages were created without a key (set it on each node later).",
       failed: "Error: "
     }
@@ -876,6 +916,13 @@
                 dl.textContent = msg.downloadHint + " (" + r.name + ")";
                 resultsEl.appendChild(dl);
               }
+              if (input.activate) {
+                var kit = document.createElement("a");
+                kit.href = URL.createObjectURL(new Blob([buildSlotCompose(r.name)], { type: "text/yaml" }));
+                kit.download = "docker-compose." + r.name + ".yml";
+                kit.textContent = msg.kitDownload + " (" + r.name + ")";
+                resultsEl.appendChild(kit);
+              }
             });
             if (input.mystnodesKey) {
               // Local-only download: the key is never deployed into any page.
@@ -1008,6 +1055,7 @@
       validateCfInputs: validateCfInputs,
       cfProjectUrl: cfProjectUrl,
       buildActivationHtml: buildActivationHtml,
+      buildSlotCompose: buildSlotCompose,
       cfApiRaw: cfApiRaw,
       MAX_CF_PAGES: MAX_CF_PAGES
     };
