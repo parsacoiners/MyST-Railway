@@ -47,6 +47,7 @@ jobs:
       - name: Validate deploy configs (Netlify/Fly/Render/Wrangler)
         run: |
           python3 -c "import tomllib; [tomllib.load(open(f,'rb')) for f in ('netlify.toml','fly.toml','wrangler.toml')]; print('TOML OK')"
+          grep -q 'publish = "maker-single-file"' netlify.toml && echo 'netlify publish OK'
           python3 -m pip install --quiet --break-system-packages pyyaml && python3 -c "import yaml; yaml.safe_load(open('render.yaml')); print('render.yaml OK')"
 
       - name: Validate compose file

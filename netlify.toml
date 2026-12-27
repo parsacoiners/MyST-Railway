@@ -1,20 +1,30 @@
-# Netlify config — deploys the same companion site (cloudflare-pages/)
-# with Netlify Functions backing /api/cf-proxy and /api/status, so the
-# Page Maker works on Netlify exactly like on Cloudflare Pages.
+# Netlify config — deploys the single-file Page Maker
+# (maker-single-file/index.html, everything in ONE html) at the SITE
+# ROOT, with Netlify Functions backing the same-origin proxies
+# (/api/cf-proxy, /api/netlify-proxy, /api/status) so the Maker works
+# on Netlify exactly like on Cloudflare Pages: enter a Netlify token
+# (or Cloudflare/GitHub token) + any count and it creates the sites
+# from this page. The bilingual companion home page remains in
+# cloudflare-pages/ for Cloudflare Pages / GitHub Pages deploys.
 #
 # Git deploy: Netlify auto-detects this file. Manual settings (if asked):
 #   Base directory:        (repo root)
-#   Publish directory:     cloudflare-pages
+#   Publish directory:     maker-single-file
 #   Functions directory:   netlify/functions
 #   Build command:         (empty)
 #
-# The free Netlify plan needs no credit card. The Maker's Cloudflare
-# proxy needs NO env vars (the token comes from the Maker UI at runtime);
-# only MYST_NODE_URL is optional (powers the node-status widget):
+# The free Netlify plan needs no credit card. The proxies need NO env
+# vars (every token comes from the Maker UI at runtime); only
+# MYST_NODE_URL is optional (powers the node-status widget):
 #   Site settings → Environment variables → MYST_NODE_URL=https://<your-node-ui>
+#
+# Honest limit: Netlify hosts the Maker + the sites it creates. The
+# earning Mysterium node itself cannot run on Netlify (serverless,
+# no Docker/TUN/always-on process) — it runs on Railway/VPS/Fly and
+# is only *prepared* by the Maker's optional MystNodes step.
 
 [build]
-  publish = "cloudflare-pages"
+  publish = "maker-single-file"
   functions = "netlify/functions"
 
 # Same-origin API endpoints used by maker.html / index.html.
