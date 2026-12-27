@@ -139,9 +139,10 @@
 | **Render** | بله (داشبورد PaaS) | برای پلن پولی | ⚠️ رایگان می‌خوابد و دیسک موقت دارد | با `render.yaml` آماده است (پلن Starter + دیسک) |
 | **Fly.io** | بله (داشبورد PaaS) | بله | ✅ | با `fly.toml` آماده است؛ ماشین کوچک چند دلار در ماه |
 | **Railway** | بله | پلن می‌خواهد | ✅ | مسیر اصلی این ریپو (`railway.json`) |
+| **Oracle Cloud Always Free** | نه (VPS واقعی ARM) | فقط احراز هویت (بدون شارژ) | ✅ | بهترین مسیر رایگان واقعی برای VPN کامل؛ راهنما در بخش VPS پایین |
 | **VPS (Hetzner و…) | نه (سرور خام) | بله | ✅ | ارزان‌ترین مسیر واقعی: `docker-compose.yml` + کیت صفحه‌ساز |
 
-هیچ پلتفرم رایگانِ بدون کارت و نامحدودی برای اجرای ۲۴/۷ نود وجود ندارد؛ هر کدام رایگان است یا می‌خوابد، یا دیسک موقت دارد، یا نود روش اجرا نمی‌شود.
+تنها استثنای رایگانِ واقعی برای اجرای ۲۴/۷ نود، **Oracle Cloud Always Free** است (کارت فقط برای احراز هویت و بدون هیچ شارژی — راهنما در بخش VPS پایین). بقیه‌ی پلتفرم‌های رایگان یا می‌خوابند، یا دیسک موقت دارند، یا نود رویشان اجرا نمی‌شود.
 
 ### 📄 صفحه‌ساز — ساخت چند صفحه با توکن API (کلادفلر یا گیت‌هاب)
 
@@ -176,6 +177,32 @@ make status
 بعد از چند ثانیه آدرس `http://<vps-ip>:4449` را باز کنید. هویت نود روی Volume به نام `myst-data` ذخیره می‌شود. نود را در [MMN](https://my.mysterium.network) claim کنید و آدرس پرداخت را در Node UI تنظیم کنید تا بونو بگیرید.
 
 > 💡 برای آپدیت خودکار ایمیج، `docker-compose.override.yml.example` را به `docker-compose.override.yml` تغییر نام دهید (Watchtower).
+
+### 🆓 VPS رایگان واقعی: Oracle Cloud Always Free (بدون پرداخت ماهانه)
+
+اگر VPS می‌خواهید ولی پول ماهانه نمی‌دهید، بهترین گزینه‌ی واقعی **Oracle Cloud Free Tier** است: یک VPS لینوکسی واقعی (ARM) که همیشه روشن است، IP عمومی و UDP ورودی دارد — دقیقاً چیزی که نود VPN لازم دارد و Netlify/Cloudflare/Render رایگان نمی‌دهند.
+
+- **کارت:** هنگام ثبت‌نام از بیشتر کاربرها کارت ویزا/مستر (یا دبیت‌کارتی که مثل کردیت کار کند؛ کارت prepaid/virtual/PIN قبول نیست) فقط برای احراز هویت می‌خواهد؛ یک hold موقت چندروزه می‌گذارد و برمی‌گردد و برای منابع رایگان **هیچ شارژی نمی‌شود**. تا وقتی اکانت را به Pay As You Go ارتقا ندهید هزینه‌ای نیست. (فقط یک اکانت رایگان برای هر نفر مجاز است.)
+- منابع رایگان فقط در **Home Region** انتخابی هنگام ثبت‌نام ساخته می‌شوند و آن region قابل تغییر نیست؛ نزدیک‌ترین‌ها به اروپا: Frankfurt و Amsterdam.
+
+قدم‌ها:
+
+۱) در [oracle.com/cloud/free](https://www.oracle.com/cloud/free/) ثبت‌نام کنید (Home Region را نزدیک انتخاب کنید) و وارد Console شوید.
+۲) مسیر **Compute ← Instances ← Create instance**: شکل **Ampere A1 (ARM)** با مجموع حداکثر **2 OCPU و 12GB RAM** برای همه‌ی instanceهای A1 (سهم رایگان فعلی)، ایمیج **Ubuntu 24.04 ARM64**، اختصاص IP عمومی، و کلید SSH خودتان. اگر خطای «Out of host capacity» دیدید، چند ساعت دیگر دوباره تلاش کنید (ظرفیت رایگان گاهی پر است).
+۳) در **Networking ← VCN ← Security List** ورودی‌های زیر را باز کنید: ‏`TCP 22` (SSH، فقط از IP خودتان)، ‏`TCP 4449` (Node UI، فقط از IP خودتان)، ‏`UDP 51820` (WireGuard).
+۴) با SSH وارد شوید (`ssh ubuntu@<ip>`)، داکر را نصب و نود را اجرا کنید:
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+git clone https://github.com/parsacoiners/MyST-Railway.git
+cd MyST-Railway
+cp .env.example .env   # در .env مقدار MYSTNODES_API_KEY را از پروفایل MystNodes خودتان بگذارید
+docker compose up -d
+```
+
+روی VPS مقدار `MYST_ACTIVE_SERVICES` را خالی بگذارید تا همه‌ی سرویس‌ها از جمله `dvpn` فعال باشند. بعد از چند ثانیه `http://<ip>:4449` (فقط برای IP شما) Node UI را نشان می‌دهد؛ آدرس پرداخت را در Node UI/MMN ست کنید. با ست بودن کلید MystNodes، نود خودش claim می‌شود و شروع به درآمدزایی می‌کند.
+
+- **رایگان ماندن:** اکانت را به Pay As You Go ارتقا ندهید؛ مجموع A1 را بالای 2 OCPU / 12GB نبرید (اگر در دوره‌ی trial بزرگ‌تر ساختید، پیش از پایان ۳۰ روز کوچکش کنید، وگرنه instance حذف می‌شود)؛ سرور را فعال نگه دارید (instance کاملاً بیکار ممکن است توسط Oracle پس گرفته شود؛ ترافیک معمول نود کمک می‌کند).
 
 ### 🛠️ اسکریپت‌ها و دستورها
 
@@ -301,9 +328,10 @@ The single-file Page Maker can be published on **Netlify** (Netlify's free plan 
 | **Render** | Yes (PaaS dashboard) | For paid plans | ⚠️ Free sleeps, ephemeral disk | Ready `render.yaml` (Starter plan + disk) |
 | **Fly.io** | Yes (PaaS dashboard) | Yes | ✅ | Ready `fly.toml`; small machine, a few $/mo |
 | **Railway** | Yes | Plan required | ✅ | This repo's main path (`railway.json`) |
+| **Oracle Cloud Always Free** | No (real ARM VPS) | Identity verification only (never charged) | ✅ | Best truly-free path for full VPN; guide in the VPS section below |
 | **VPS (Hetzner…) | No (raw server) | Yes | ✅ | Cheapest real path: `docker-compose.yml` + Maker kits |
 
-There is no free, no-card, unlimited platform that runs a 24/7 earning node — free ones sleep, have ephemeral disks, or cannot run the node at all.
+The one truly-free exception for a 24/7 node is **Oracle Cloud Always Free** (card only for identity verification, never charged — guide in the VPS section below). Every other free platform either sleeps, has an ephemeral disk, or cannot run the node at all.
 
 ### 📄 Page Maker — generate pages with an API token (Cloudflare or GitHub)
 
@@ -334,6 +362,32 @@ make status
 ```
 
 Open `http://<vps-ip>:4449`, claim the node in [MMN](https://my.mysterium.network) and set the payout address.
+
+### 🆓 Truly free VPS: Oracle Cloud Always Free (no monthly payment)
+
+If you want a VPS but pay nothing monthly, the best real option is **Oracle Cloud Free Tier**: an always-on Linux ARM VPS with a public IP and inbound UDP — exactly what the VPN node needs, and what Netlify/Cloudflare/free Render cannot give.
+
+- **Card:** at sign-up Oracle asks most users for a Visa/Mastercard (or a debit card that works like a credit card; prepaid/virtual/PIN cards are not accepted) **only for identity verification** — a temporary hold that is released within a few days, with **no charge** for Always Free resources. You pay nothing unless you upgrade to Pay As You Go. (One free account per person.)
+- Always Free resources live only in the **home region** chosen at sign-up (it cannot be changed later); closest to Europe: Frankfurt and Amsterdam.
+
+Steps:
+
+1. Sign up at [oracle.com/cloud/free](https://www.oracle.com/cloud/free/) (pick a nearby home region) and open the Console.
+2. **Compute → Instances → Create instance:** shape **Ampere A1 (ARM)** with at most **2 OCPU / 12 GB RAM in total** across all A1s (current free allowance), image **Ubuntu 24.04 ARM64**, assign a public IPv4, add your SSH key. If you hit "Out of host capacity", retry after a few hours (free capacity fills up).
+3. In **Networking → VCN → Security List** add ingress rules: `TCP 22` (SSH, your IP only), `TCP 4449` (Node UI, your IP only), `UDP 51820` (WireGuard).
+4. SSH in (`ssh ubuntu@<ip>`), install Docker and run the node:
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+git clone https://github.com/parsacoiners/MyST-Railway.git
+cd MyST-Railway
+cp .env.example .env   # set MYSTNODES_API_KEY from your MystNodes profile
+docker compose up -d
+```
+
+Leave `MYST_ACTIVE_SERVICES` unset on a VPS so all services including `dvpn` run. Seconds later `http://<ip>:4449` (your IP only) shows the Node UI; set the payout address in the Node UI/MMN. With the MystNodes key set, the node claims itself and starts earning.
+
+- **Staying free:** never upgrade to Pay As You Go; keep total A1 at/under 2 OCPU / 12 GB (if you built bigger during the 30-day trial, shrink before it ends or the instances are deleted); keep the instance active (a fully idle Always Free instance may be reclaimed — normal node traffic helps).
 
 ### Scripts / Makefile
 
