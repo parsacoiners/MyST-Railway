@@ -88,6 +88,13 @@ Settings ← Apps ← (منوی سه‌نقطه) Special access ← Install unkn
 
 ## ۵) عیب‌یابی سریع
 
+- **چرا مصرف فقط حدود ۱۰۰ KB/s است، با اینکه خطم ۱۰ مگابایت است؟** طبیعی است و سه دلیل دارد:
+  ‏(۱) ملاک نود **آپلود** است نه دانلود — اگر خط‌تان ADSL با آپلود ~۱ مگابیت است، سقف واقعی‌تان
+  حدود ۱۲۵ KB/s است و مصرف ۱۰۰ کیلوبایت یعنی تقریباً از کل ظرفیت‌تان استفاده می‌شود؛
+  ‏(۲) نود نمی‌تواند ترافیک را مجبور کند — مصرف فقط وقتی بالا می‌رود که شبکه جلسه بدهد و
+  تقاضا بین ده‌ها هزار نود تقسیم می‌شود؛ ‏(۳) نود تازه‌کار اول کار اعتبار (reputation) ندارد
+  و جلسه‌های طولانی به نودهای باسابقه‌تر می‌رسد. با آنلاین بودن ۲۴/۷ و گذشت زمان، مصرف و
+  درآمد بالا می‌رود. مصرفِ بیکاری (ارتباط با شبکه) هم ذاتاً فقط ده‌ها کیلوبایت است.
 - **اپ بسته می‌شود / نود آفلاین می‌شود:** بهینه‌سازی باتری را خاموش کنید (مرحله ۳) و اپ را
   در Recent Apps قفل کنید.
 - **ترافیک نمی‌آید:** وضعیت نود در اپ **Active** باشد، نوع ترافیک فعال باشد و گوشی به اینترنت
@@ -112,5 +119,5 @@ small Polygon fee). Earnings are paid in MYST to your Polygon ERC-20 wallet afte
 For the fastest earnings: unlimited Wi-Fi (never metered mobile data without a strict data limit),
 phone plugged in near your router, 24/7 online, battery optimization off, and (where allowed)
 VPN traffic enabled on top of Data transfer/Data scraping. Realistic income is a few dollars a
-month depending on location, IP type and uptime — no instant-riches shortcut exists. **In Iran:**\nGoogle Play is usually unavailable (use the official GitHub APK above), keep VPN traffic **off**\n(only Data transfer/Data scraping — an Iranian residential IP is in demand for geo scraping),\nrun it only on unlimited home Wi-Fi, and check wallet/exchange sanctions limits yourself before\nstarting. Official
+month depending on location, IP type and uptime — no instant-riches shortcut exists. **In Iran:**\nGoogle Play is usually unavailable (use the official GitHub APK above), keep VPN traffic **off**\n(only Data transfer/Data scraping — an Iranian residential IP is in demand for geo scraping),\nrun it only on unlimited home Wi-Fi, and check wallet/exchange sanctions limits yourself before\nstarting. Low usage (~100 KB/s on a 10 Mbps line) is normal: your cap is your *upload*\n(ADSL upload ~1 Mbps ≈ 125 KB/s ceiling), and the node only carries traffic when the\nnetwork assigns sessions — demand is shared across tens of thousands of nodes and\ngrows with uptime/reputation. Official
 guide: [help.mystnodes.com](https://help.mystnodes.com/en/articles/8165874-getting-started-mystnodes-app-on-android).
