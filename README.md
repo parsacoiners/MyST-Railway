@@ -1,14 +1,54 @@
-# MyST-Railway
+# MyST-Railway 🚀
 
-استقرار نود [Mysterium Network](https://mysterium.network) (dVPN) روی [Railway](https://railway.com) به‌صورت یک‌کلیکی — به‌همراه نسخه‌ی VPS برای نود درآمدزای واقعی.
+<p align="center">
+  <a href="https://railway.com/new/template?template=https://github.com/parsacoiners/MyST-Railway">
+    <img src="https://railway.com/button.svg" alt="Deploy on Railway" height="36">
+  </a>
+</p>
 
-> **English:** One-click Railway template that runs a Mysterium Network node (Node UI / Tequila API on port 4449), plus a Docker Compose setup for a real WireGuard node on a VPS.
+<p align="center">
+  <img src="https://img.shields.io/badge/Mysterium-dVPN-6C47FF?style=for-the-badge" alt="Mysterium">
+  <img src="https://img.shields.io/badge/Railway-Deploy-0B0D0E?style=for-the-badge&amp;logo=railway" alt="Railway">
+  <img src="https://img.shields.io/badge/Docker-Container-2496ED?style=for-the-badge&amp;logo=docker" alt="Docker">
+  <img src="https://img.shields.io/badge/License-MIT-2EA043?style=for-the-badge" alt="MIT">
+  <img src="https://img.shields.io/github/actions/workflow/status/parsacoiners/MyST-Railway/ci.yml?branch=main&amp;style=for-the-badge&amp;label=CI" alt="CI">
+</p>
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template?template=https://github.com/parsacoiners/MyST-Railway)
+استقرار نود [Mysterium Network](https://mysterium.network) (dVPN) روی [Railway](https://railway.com) به‌صورت یک‌کلیکی — به‌همراه نسخه‌ی VPS برای نود درآمدزای واقعی، اسکریپت‌های مدیریت و مستندات دوزبانه.
+
+> **English:** One-click Railway template for a Mysterium Network node (Node UI / Tequila API), plus a Docker Compose setup for a real WireGuard node on a VPS, with backup/status/update scripts.
+
+**🌐 زبان:** فارسی | English
 
 ---
 
-## ⚠️ اول این جدول را بخوانید — چه چیزی روی Railway کار می‌کند
+## 🤖 TL;DR
+
+| کاری که می‌خواهی | راه‌حل |
+|---|---|
+| سریع Node UI نود را روی Railway بالا بیاورم | دکمه‌ی **Deploy on Railway** + Volume |
+| نود واقعی VPN بسازم و درآمد بگیرم | `docker-compose.yml` روی VPS |
+| وضعیت نود را از CLI ببینم | `make status` |
+| از identity نود بکاپ بگیرم | `make backup` |
+| نود را آپدیت کنم | `make update` |
+
+---
+
+## 📦 فارسی
+
+### ✨ امکانات
+
+- 🚀 **استقرار یک‌کلیکی روی Railway** — با دکمه‌ی Deploy و بدون نیاز به نصب چیزی.
+- 🌐 **Node UI روی دامنه‌ی عمومی** — رابط وب نود روی `https://<your-app>.up.railway.app`.
+- 💰 **حالت درآمد روی Railway** — سرویس‌های پروکسی `scraping`/`data_transfer` (بدون نیاز به TUN) + ثبت خودکار نود روی MystNodescom با متغیر `MYSTNODES_API_KEY`.
+- 💾 **ماندگاری identity** — هویت و keystore نود روی Volume ذخیره می‌شود و با redeploy گم نمی‌شود.
+- 🐧 **نسخه‌ی VPS کامل** — `docker-compose.yml` با `NET_ADMIN` و host networking برای سرویس WireGuard واقعی.
+- 🛠️ **اسکریپت‌های مدیریت** — `status` (وضعیت از Tequila API)، `backup` (بکاپ identity)، `update` (آپدیت ایمیج).
+- ⚙️ **Makefile** — دستورات سریع `up / down / logs / status / backup / update / validate`.
+- ✅ **CI** — اعتبارسنجی `railway.json`، سینتکس shell و build ایمیج در GitHub Actions.
+- 📖 **مستندات دوزبانه** و لایسنس MIT.
+
+### ⚠️ محدودیت مهم Railway (اول این را بخوانید)
 
 نود واقعی Mysterium برای ساخت سرویس VPN به‌صورت واقعی (WireGuard) به این دو چیز نیاز دارد:
 
@@ -21,103 +61,190 @@
 |---|:---:|:---:|
 | Node UI و Tequila API (پورت ۴۴۴۹) | ✅ | ✅ |
 | ساخت identity نود و ذخیره‌ی آن | ✅ | ✅ |
-| سرویس VPN واقعی (WireGuard) | ❌ | ✅ |
-| کسب درآمد / دریافت بونوی MMN | ❌ | ✅ |
+| سرویس‌های پروکسی درآمدزا (`scraping`، `data_transfer`) | ✅ | ✅ |
+| سرویس VPN مشتری (WireGuard / `dvpn`) | ❌ | ✅ |
+| claim روی MystNodes و تسویه‌ی درآمد | ✅ (با `MYSTNODES_API_KEY`) | ✅ |
 
-یعنی استقرار روی Railway برای **رابط مدیریتی نود، آزمایش و بررسی** مناسب است؛ اما چون سرویس VPN واقعی روی Railway بالا نمی‌آید، نود شما ترافیکی نمی‌فروشد و درآمدی ندارد. اگر هدف کسب درآمد است، حتماً از نسخه‌ی VPS در پایین استفاده کنید.
+نکته‌ی کلیدی: سرویس‌های `scraping` و `data_transfer` سرویس‌های **پروکسی B2B** هستند — فقط اتصال خروجی می‌گیرند و به TUN/`NET_ADMIN` نیاز ندارند؛ دقیقاً همان چیزی که Railway می‌تواند اجرا کند. برای همین حالت پیش‌فرض Railway همین دو سرویس (+`monitoring`) است. در مقابل سرویس VPN مشتری (`dvpn`/`wireguard`) به تونل و UDP ورودی نیاز دارد که Railway نمی‌دهد (شبکه‌ی عمومی Railway فقط HTTP/TCP-proxy است، نه UDP ورودی — [مستندات](https://docs.railway.com/networking/tcp-proxy)).
 
----
+> 💰 **اما واقع‌بین باشید:** این یک درآمد **ریز و نامطمئن** است، نه درآمد اصلی. جزئیات و محدودیت‌ها در بخش «کسب درآمد روی Railway» پایین آمده است.
 
-## 📁 ساختار فایل‌ها
+### 🗺️ معماری
 
-| فایل | کاربرد |
-|---|---|
-| `Dockerfile` | امضای نود روی ایمیج رسمی `mysteriumnetwork/myst`؛ UI را روی `0.0.0.0:$PORT` باز می‌کند |
-| `docker-entrypoint.sh` | entrypoint که entrypoint رسمی نود را با پرچم‌های مناسب Railway صدا می‌زند |
-| `railway.json` | تنظیمات Build/Deploy + `requiredMountPath` برای ساخت Volume |
-| `docker-compose.yml` | نود کامل (WireGuard) روی یک VPS لینوکسی |
-| `.gitignore` | جلوگیری از کامیت شدن identity و کیستوها |
+```
+        ┌───────────────────────── Railway / VPS ─────────────────────────┐
+        │                                                                │
+  dVPN  │   Node UI   :4449   ──────►   Tequila API   :4050              │
+ clients ─►  (SPA + reverse proxy)        │                            │
+        │                                 ├─ identities / keystore       │
+        │                                 ├─ services (WireGuard)        │
+        │                                 └─ sessions / earnings         │
+        │                                          │                     │
+        │                                 /var/lib/mysterium-node        │
+        │                                 (Railway Volume / named vol)   │
+        └────────────────────────────────────────────────────────────────┘
+```
 
----
+نود هویت/کیست را روی پوشه‌ی `/var/lib/mysterium-node` نگه می‌دارد. این پوشه باید روی یک Volume ماندگار mount شود؛ در غیر این صورت هویت نود با هر deploy از بین می‌رود.
 
-## 🚀 استقرار روی Railway (Node UI / API)
+### 🚀 استقرار روی Railway (Node UI / API)
 
-### ۱) دکمه‌ی یک‌کلیکی
-روی دکمه‌ی **Deploy on Railway** در بالا کلیک کنید. Railway همین ریپو را می‌سازد (Dockerfile شناسایی می‌شود).
+**۱) دکمه‌ی یک‌کلیکی**
+روی دکمه‌ی **Deploy on Railway** در بالا کلیک کنید. Railway همین ریپو را با Dockerfile شناخته‌شده می‌سازد.
 
-### ۲) ساخت Volume (اجباری)
-چون `deploy.requiredMountPath` روی `/var/lib/mysterium-node` تنظیم شده، Railway از شما می‌خواهد یک **Volume** بسازید و آن را روی همین مسیر mount کنید.
-
-> این پوشه شامل identity، keystore و `config.toml` نود است. اگر آن را جا بیندازید، هویت نود گم می‌شود و باید از نو شروع کنید.
-
-اگر دکمه‌ی یک‌کلیکی خودش Volume نساخت، دستی از منوی پروژه در Railway یک Volume بسازید و آن را به سرویس با mount path زیر وصل کنید:
+**۲) ساخت Volume (اجباری)**
+`deploy.requiredMountPath` روی `/var/lib/mysterium-node` تنظیم شده است، بنابراین Railway از شما می‌خواهد یک **Volume** بسازید و آن را روی همین مسیر mount کنید. اگر خودش نساخت، دستی از منوی پروژه یک Volume بسازید و mount path آن را بگذارید:
 
 ```
 /var/lib/mysterium-node
 ```
 
-### ۳) دامنه‌ی عمومی و ورود به Node UI
-بعد از آن‌که سرویس **Active** شد، دامنه‌ی عمومی را از `Settings → Networking` بردارید و در مرورگر باز کنید. باید صفحه‌ی **Node UI** نود را ببینید (healthcheck هم همین مسیر `/` است).
+**۳) دامنه‌ی عمومی و ورود به Node UI**
+بعد از آن‌که سرویس **Active** شد، دامنه‌ی عمومی را از `Settings → Networking` بردارید و در مرورگر باز کنید. باید صفحه‌ی **Node UI** را ببینید (healthcheck هم مسیر `/` است). اولین ورود، تغییر رمز عبور **اجتباری** است — رمز قوی بگذارید. سپس آدرس پرداخت (ERC-20 یا Polygon) را در UI تنظیم کنید.
 
-- اولین ورود، تغییر رمز عبور **اجباری** است — رمز قوی بگذارید.
-- در تنظیمات: آدرس پرداخت (ERC-20 یا Polygon) را وارد کنید.
+**۴) متغیرها**
 
-### ۴) متغیرها
 | متغیر | کی ست می‌شود | توضیح |
 |---|---|---|
-| `PORT` | Railway (خودکار) | نود روی همین پورت Node UI را باز می‌کند؛ با `--ui.port` به آن متصل می‌شود. در حالت لوکال پیش‌فرض `4449` است |
+| `PORT` | Railway (خودکار) | نود روی همین پورت Node UI را باز می‌کند (`--ui.port`). در حالت لوکال پیش‌فرض `4449` است |
 
-نود از طریق پرچم‌های CLI و فایل `config.toml` کار می‌کند (پشتیبانی از متغیر محیطی برای تنظیمات نامحدود نیست)، بنابراین تنظیمات بیشتر را از داخل Node UI انجام دهید.
+نود از طریق پرچم‌های CLI و فایل `config.toml` کار می‌کند؛ تنظیمات بیشتر را از داخل Node UI انجام دهید.
 
----
+### 🐧 استقرار نود واقعی روی VPS (برای کسب درآمد)
 
-## 🐧 استقرار نود واقعی روی VPS (برای کسب درآمد)
-
-نودی که واقعاً VPN می‌سازد و درآمد دارد باید روی یک VPS لینوکسی اجرا شود (Hetzner، Contabo، Hetzner-like، …). شرط‌ها: Docker، IP عمومی، و اینکه فایروال به UDP/TCP اجازه دهد.
+نودی که واقعاً VPN می‌سازد باید روی یک VPS لینوکسی اجرا شود (Hetzner، Contabo، …). شرط‌ها: Docker، IP عمومی، و فایروالی که UDP/TCP را باز بگذارد.
 
 ```bash
 git clone https://github.com/parsacoiners/MyST-Railway.git
 cd MyST-Railway
-docker compose up -d
-docker logs -f myst
+cp .env.example .env      # اختیاری
+make up
+make status
 ```
 
-بعد از چند ثانیه آدرس `http://<vps-ip>:4449` را باز کنید و همان مراحل ورود/تنظیم را طی کنید. هویت نود روی Volume به نام `myst-data` ذخیره می‌شود و با ری‌استارت گم نمی‌شود.
+بعد از چند ثانیه آدرس `http://<vps-ip>:4449` را باز کنید. هویت نود روی Volume به نام `myst-data` ذخیره می‌شود. نود را در [MMN](https://my.mysterium.network) claim کنید و آدرس پرداخت را در Node UI تنظیم کنید تا بونو بگیرید.
 
-نود را در [MMN](https://my.mysterium.network) claim کنید و آدرس پرداخت را در Node UI تنظیم کنید تا بونو دریافت کنید.
+> 💡 برای آپدیت خودکار ایمیج، `docker-compose.override.yml.example` را به `docker-compose.override.yml` تغییر نام دهید (Watchtower).
 
----
+### 🛠️ اسکریپت‌ها و دستورها
 
-## 🧰 عیب‌یابی
+| دستور | کار |
+|---|---|
+| `make up` / `make down` | بالا آوردن / متوقف کردن نود |
+| `make logs` | دنبال کردن لاگ‌ها |
+| `make status` | چاپ وضعیت نود (health، identities، services، ترافیک درآمد) از Tequila API |
+| `make backup` | بکاپ `tar.gz` از identity/کیست در `./backups` |
+| `make update` | کشیدن آخرین ایمیج و recreate کردن نود (identity ثابت می‌ماند) |
+| `make validate` | اعتبارسنجی `railway.json`، اسکریپت‌ها و compose |
 
-**لاگ خطای `operation not permitted` یا `NET_ADMIN` دارد (روی Railway).**
-طبیعی است: Railway اجازه‌ی ساخت interface تونل را نمی‌دهد، پس سرویس VPN غیرفعال است. Node UI همچنان باید بالا باشد. برای نود واقعی از VPS استفاده کنید.
+`make status` به `curl` نیاز دارد و `jq` اختیاری است. متغیرهای `MYST_API_URL`، `MYST_USERNAME` و `MYST_PASSWORD` را می‌توان در `.env` ست کرد. مسیر API نود از طریق Node UI روی `/tequilapi/...` در دسترس است.
+
+### 🩺 عیب‌یابی
+
+**نود روی MystNodes ثبت (claim) نشده / درآمدی ثبت نمی‌شود.**
+ترتیب چک: ۱) متغیر `MYSTNODES_API_KEY` در Railway ست شده و Redeploy کرده‌اید؟ ۲) Volume متصل است (identity عوض نشده)؟ ۳) در لاگ‌ها دنبال `Failed to register identity to MMN` یا `already claimed` بگردید (کلید غلط یا نود قبلاً با حساب دیگری claim شده). بخش `MMN claim` در `make status` هم وضعیت را نشان می‌دهد. تا وقتی سرویس Running نشده، claim اتفاق نمی‌افتد.
+
+**لاگ خطای سرویس `dvpn`/`wireguard` یا `operation not permitted` (روی Railway).**
+طبیعی است: این سرویس‌ها TUN و `NET_ADMIN` می‌خواهند که Railway نمی‌دهد. برای همین پیش‌فرض فقط `scraping,data_transfer,monitoring` است. اگر `MYST_ACTIVE_SERVICES` را دستی روی `dvpn` گذاشته‌اید، روی Railway حذفش کنید. Node UI و سرویس‌های پروکسی همچنان باید بالا باشند. برای VPN کامل از VPS استفاده کنید.
 
 **دامنه باز می‌شود ولی `service unavailable`.**
-ـ مطمئن شوید نود روی `0.0.0.0:$PORT` گوش می‌دهد (در `docker-entrypoint.sh` ست شده). ـ لاگ‌ها را بررسی کنید: `docker logs -f myst` یا تب Logs در Railway.
+مطمئن شوید نود روی `0.0.0.0:$PORT` گوش می‌دهد (در `docker-entrypoint.sh` ست شده) و Volume متصل است. لاگ‌ها را ببینید: `docker logs -f myst` یا تب Logs در Railway.
 
 **identity گم شده.**
-اگر Volume متصل نبود یا پاک شده، هویت نود از بین می‌رود. از پوشه‌ی `/var/lib/mysterium-node` بکاپ بگیرید:
+اگر Volume متصل نبود یا پاک شد، هویت نود از بین رفته و باید از نو شروع کرد. از پوشه‌ی `/var/lib/mysterium-node` بکاپ بگیرید:
 
 ```bash
+make backup
+# یا روی Railway:
 railway volume files download /var/lib/mysterium-node ./myst-backup
 ```
 
----
+### 🔐 نکات امنیتی
 
-## 🔐 نکات امنیتی
-
-- Node UI روی دامنه‌ی عمومی Railway در دسترس است؛ رمز عبور قوی بگذارید و آن را لو ندهید.
-- keystore/identity روی Volume است — آن را دور از دسترس نگه دارید و بکاپ بگیرید.
-- آی‌پی نود روی Railway آی‌پی دیتاسنتر Railway است (نه آی‌پی خانگی/residential). اگر برای کیفیت سرویس به آی‌پی residential نیاز دارید، باید روی سرور اختصاصی/VPN خانگی اجرا کنید.
+- Node UI روی دامنه‌ی عمومی در دسترس است؛ رمز عبور قوی بگذارید.
+- keystore/identity روی Volume است — آن را لو ندهید و بکاپ بگیرید.
+- آی‌پی نود روی Railway آی‌پی دیتاسنتر Railway است (نه residential). برای نود residential روی سرور اختصاصی اجرا کنید.
 - قبل از استقرار، [شرایط استفاده‌ی Railway](https://railway.com/terms) را با اجرای نود VPN تطبیق دهید.
 
+### 📁 ساختار ریپو
+
+```
+.
+├── Dockerfile                     # نود روی ایمیج رسمی myst + بایند $PORT
+├── docker-entrypoint.sh           # entrypoint سازگار با Railway
+├── railway.json                   # build/deploy + requiredMountPath
+├── docker-compose.yml             # نود کامل WireGuard روی VPS
+├── docker-compose.override.yml.example  # آپدیت خودکار با Watchtower
+├── scripts/
+│   ├── node-status.sh             # داشبورد وضعیت از Tequila API
+│   ├── backup-identity.sh         # بکاپ identity/کیست
+│   └── update.sh                  # آپدیت ایمیج و recreate
+├── .github/workflows/ci.yml       # CI: JSON/shell/compose/build
+├── .env.example
+├── Makefile
+├── LICENSE                        # MIT
+└── README.md
+```
+
 ---
 
-## 🔗 منابع
+## 🇬🇧 English
+
+### What this is
+
+A one-click [Railway](https://railway.com) template for a [Mysterium Network](https://mysterium.network) node, plus a Docker Compose setup for a **real** WireGuard node on a VPS, with helper scripts and CI.
+
+### ⚠️ Railway limitation (read first)
+
+A real Mysterium node needs `CAP_NET_ADMIN` and `--net host` to create WireGuard tunnels. **Railway provides neither**, so on Railway the node serves the **Node UI / Tequila API** (port 4449) but cannot run real VPN services — no bandwidth sales, no MMN bounty. For an income-generating node, use the VPS `docker-compose.yml`.
+
+### Quick start — Railway
+
+1. Click **Deploy on Railway** (badge above).
+2. Attach a **Volume** at `/var/lib/mysterium-node` (required; holds identity/keystore/config — without it the identity, and thus the claim/earnings history, is lost on every deploy).
+3. (To earn) set variable `MYSTNODES_API_KEY` from your mystnodes.com profile and redeploy; set your payout wallet in the MystNodes dashboard.
+4. Open the public domain → Node UI. Set a strong password on first login.
+
+`PORT` is injected by Railway automatically; the node binds the UI to `0.0.0.0:$PORT`. Optional: `MYST_ACTIVE_SERVICES` overrides the default `scraping,data_transfer,monitoring` (never add `dvpn`/`wireguard` on Railway — they need TUN).
+
+### Quick start — VPS (real node)
+
+```bash
+git clone https://github.com/parsacoiners/MyST-Railway.git
+cd MyST-Railway
+cp .env.example .env
+make up
+make status
+```
+
+Open `http://<vps-ip>:4449`, claim the node in [MMN](https://my.mysterium.network) and set the payout address.
+
+### Scripts / Makefile
+
+`make up|down|logs|status|backup|update|validate` — see the table above. `node-status.sh` talks to the Node UI's Tequila API proxy at `/tequilapi/...` and needs `curl` (optional `jq`).
+
+### Security
+
+- Node UI is public — use a strong password.
+- Back up `/var/lib/mysterium-node` (`make backup`).
+- Railway gives you a datacenter IP, not a residential one.
+- Check [Railway's terms](https://railway.com/terms) before running a VPN node.
+
+---
+
+## 🤝 مشارکت / Contributing
+
+با پول‌ریکوئست خوش‌آمدید: اعتبارسنجی با `make validate`، و CI هم `railway.json`، سینتکس shell و build ایمیج را چک می‌کند. لطفاً identity، keystore یا رمزها را کامیت نکنید (در `.gitignore` هست).
+
+## 📄 لایسنس / License
+
+[MIT](LICENSE) — مگر در مواردی که خود نود Mysterium (GPL-3.0) رعایت شود.
+
+## 🔗 لینک‌ها / Links
 
 - مخزن رسمی نود: <https://github.com/mysteriumnetwork/node>
 - داکیومنت‌های نود: <https://github.com/mysteriumnetwork/documentation>
-- راهنمای Docker نود: <https://docs.mysterium.network/node-runners/setup/docker>
+- راهنمای Docker: <https://docs.mysterium.network/node-runners/setup/docker>
 - MMN (claim نود و بونو): <https://my.mysterium.network>
 - ایمیج Docker: <https://hub.docker.com/r/mysteriumnetwork/myst>
+- Railway: <https://railway.com>

@@ -1,0 +1,18 @@
+# Optional: auto-update the node image with Watchtower.
+#
+# Rename this file to docker-compose.override.yml (compose loads it
+# automatically) and run `docker compose up -d`. Watchtower will check for a
+# newer mysteriumnetwork/myst image once a day and recreate the `myst`
+# container, keeping your identity on the persisted volume.
+#
+#   mv docker-compose.override.yml.example docker-compose.override.yml
+#   docker compose up -d
+
+services:
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --cleanup --interval 86400 myst
