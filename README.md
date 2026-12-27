@@ -35,6 +35,7 @@
 | نود واقعی VPN بسازم و درآمد بگیرم | `docker-compose.yml` روی VPS |
 | سایت راهنما + وضعیت نود را روی Cloudflare Pages بگذارم | پوشه‌ی [`cloudflare-pages/`](cloudflare-pages/) (بخش ☁️ پایین) |
 | با توکن API چند صفحه در کلادفلر (یا گیت‌هاب) بسازم | صفحه‌ی مخصوص [`cloudflare-pages/maker.html`](cloudflare-pages/maker.html) (بخش 📄 پایین) |
+| سایت را روی Netlify (رایگان، بدون کارت) بالا بیاورم | `netlify.toml` آماده + بخش 🟢 در README |
 | وضعیت نود را از CLI ببینم | `make status` |
 | از identity نود بکاپ بگیرم | `make backup` |
 | نود را آپدیت کنم | `make update` |
@@ -118,6 +119,29 @@
 | `PORT` | Railway (خودکار) | نود روی همین پورت Node UI را باز می‌کند (`--ui.port`). در حالت لوکال پیش‌فرض `4449` است |
 
 نود از طریق پرچم‌های CLI و فایل `config.toml` کار می‌کند؛ تنظیمات بیشتر را از داخل Node UI انجام دهید.
+
+### 🟢 استقرار روی Netlify (جایگزین رایگان کلادفلر، بدون کارت)
+
+همین سایت را می‌توانید به‌جای Cloudflare Pages روی **Netlify** هم منتشر کنید (پلن رایگان Netlify کارت نمی‌خواهد). فایل `netlify.toml` ریشه‌ی ریپو تنظیمات آماده را دارد: Publish directory = `cloudflare-pages` و Functions = `netlify/functions` که `/api/cf-proxy` و `/api/status` را دقیقاً مثل کلادفلر سرو می‌دهند.
+
+۱) در [app.netlify.com](https://app.netlify.com) با گیت‌هاب ثبت‌نام کنید ← **Add new site → Import an existing project** ← ریپوی `parsacoiners/MyST-Railway` (برنچ `main` بعد از merge شدن PR ها).
+۲) Netlify خودش `netlify.toml` را می‌خواند؛ اگر دستی پرسید: Build command خالی، Publish directory = `cloudflare-pages`، Functions directory = `netlify/functions` ← **Deploy site**.
+۳) (اختیاری) برای دکمه‌ی وضعیت نود: Site settings → Environment variables → `MYST_NODE_URL=https://<your-app>.up.railway.app` ← Redeploy.
+۴) روش CLI از ریشه‌ی ریپو: `npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions` (بعد از `npx netlify link`).
+
+> ⚠️ دیپلوی drag-and-drop داخل داشبورد، Functions را شامل نمی‌شود و پروکسی `/api/cf-proxy` کار نمی‌کند؛ برای صفحه‌ساز حتماً از Git یا CLI دیپلوی کنید. توجه: Netlify هم مثل کلادفلر فقط میزبان سایت/صفحه‌ساز است؛ خودِ نود درآمدزا روی Netlify اجرا نمی‌شود (روی Railway/VPS اجرا می‌شود — جدول جایگزین‌ها در ادامه).
+
+### 🌐 جایگزین‌های کلادفلر برای اجرای نود (صادقانه)
+
+| پلتفرم | شبیه کلادفلر؟ | کارت می‌خواهد؟ | نود ۲۴/۷؟ | توضیح |
+|---|---|---|---|---|
+| **Netlify / GitHub Pages** | بله (استاتیک + فانکشن) | نه (رایگان) | ❌ | فقط برای سایت/صفحه‌ساز؛ نود روش اجرا نمی‌شود |
+| **Render** | بله (داشبورد PaaS) | برای پلن پولی | ⚠️ رایگان می‌خوابد و دیسک موقت دارد | با `render.yaml` آماده است (پلن Starter + دیسک) |
+| **Fly.io** | بله (داشبورد PaaS) | بله | ✅ | با `fly.toml` آماده است؛ ماشین کوچک چند دلار در ماه |
+| **Railway** | بله | پلن می‌خواهد | ✅ | مسیر اصلی این ریپو (`railway.json`) |
+| **VPS (Hetzner و…) | نه (سرور خام) | بله | ✅ | ارزان‌ترین مسیر واقعی: `docker-compose.yml` + کیت صفحه‌ساز |
+
+هیچ پلتفرم رایگانِ بدون کارت و نامحدودی برای اجرای ۲۴/۷ نود وجود ندارد؛ هر کدام رایگان است یا می‌خوابد، یا دیسک موقت دارد، یا نود روش اجرا نمی‌شود.
 
 ### 📄 صفحه‌ساز — ساخت چند صفحه با توکن API (کلادفلر یا گیت‌هاب)
 
@@ -253,6 +277,29 @@ Quick version (full آموزش/install guide: [`cloudflare-pages/README.md`](clo
 2. Build settings: **Framework preset = None**, **Build command empty**, **Build output directory = `cloudflare-pages`** → Deploy.
 3. Optional: set env var `MYST_NODE_URL` (Production) to your Node UI URL, e.g. `https://<your-app>.up.railway.app`, then redeploy — this powers the status button.
 4. Or via CLI: `npx wrangler pages deploy cloudflare-pages --project-name myst-railway`
+
+### 🟢 Deploy on Netlify (free Cloudflare alternative, no card)
+
+The same site can be published on **Netlify** instead of Cloudflare Pages (Netlify's free plan needs no card). The repo-root `netlify.toml` is preconfigured: Publish directory = `cloudflare-pages`, Functions = `netlify/functions`, serving `/api/cf-proxy` and `/api/status` just like on Cloudflare.
+
+1. Sign up at [app.netlify.com](https://app.netlify.com) with GitHub → **Add new site → Import an existing project** → `parsacoiners/MyST-Railway` (branch `main` after the PRs merge).
+2. Netlify reads `netlify.toml` automatically; if asked manually: empty Build command, Publish directory = `cloudflare-pages`, Functions directory = `netlify/functions` → **Deploy site**.
+3. Optional (for the node-status widget): Site settings → Environment variables → `MYST_NODE_URL=https://<your-app>.up.railway.app` → Redeploy.
+4. CLI from the repo root: `npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions` (after `npx netlify link`).
+
+> ⚠️ Dashboard drag-and-drop deploys do not include Functions, so `/api/cf-proxy` won't work that way — use Git or CLI deploy for the Page Maker. Note Netlify, like Cloudflare, only hosts the site/Maker; the earning node itself does not run there (it runs on Railway/VPS — see the alternatives table below).
+
+### 🌐 Cloudflare alternatives for running the node (honest table)
+
+| Platform | Cloudflare-like? | Card required? | 24/7 node? | Notes |
+|---|---|---|---|---|
+| **Netlify / GitHub Pages** | Yes (static + functions) | No (free) | ❌ | Site/Maker hosting only; the node cannot run there |
+| **Render** | Yes (PaaS dashboard) | For paid plans | ⚠️ Free sleeps, ephemeral disk | Ready `render.yaml` (Starter plan + disk) |
+| **Fly.io** | Yes (PaaS dashboard) | Yes | ✅ | Ready `fly.toml`; small machine, a few $/mo |
+| **Railway** | Yes | Plan required | ✅ | This repo's main path (`railway.json`) |
+| **VPS (Hetzner…) | No (raw server) | Yes | ✅ | Cheapest real path: `docker-compose.yml` + Maker kits |
+
+There is no free, no-card, unlimited platform that runs a 24/7 earning node — free ones sleep, have ephemeral disks, or cannot run the node at all.
 
 ### 📄 Page Maker — generate pages with an API token (Cloudflare or GitHub)
 

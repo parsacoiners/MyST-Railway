@@ -63,6 +63,21 @@ npx wrangler pages deploy cloudflare-pages --project-name myst-railway
 
 اولین بار پروژه ساخته می‌شود؛ دفعات بعد فقط آپلود می‌شود. برای آپدیت سایت کافی است همین دستور را دوباره بزنید. با این روش پوشه‌ی `functions/` (از جمله پروکسی `/api/cf-proxy` صفحه‌ساز) هم همراه سایت منتشر می‌شود و صفحه‌ساز روی `pages.dev` بدون مشکل CORS کار می‌کند.
 
+### روش ۳: روی Netlify (جایگزین رایگان بدون کارت)
+
+۱) در [app.netlify.com](https://app.netlify.com) با گیت‌هاب وارد شوید ← **Add new site → Import an existing project** ← همین ریپو (برنچ `main`).
+۲) تنظیمات از `netlify.toml` ریشه‌ی ریپو خوانده می‌شود: Publish directory = `cloudflare-pages`، Functions directory = `netlify/functions`، Build command خالی ← **Deploy site**. توابع `/api/cf-proxy` و `/api/status` خودکار سرو می‌شوند.
+۳) (اختیاری) متغیر `MYST_NODE_URL` را در Site settings → Environment variables ست کنید و Redeploy بزنید.
+
+روش CLI از ریشه‌ی ریپو:
+
+```bash
+npx netlify link        # یا netlify login + انتخاب سایت
+npx netlify deploy --prod --dir=cloudflare-pages --functions=netlify/functions
+```
+
+> آپلود drag-and-drop در داشبورد، Functions را شامل نمی‌شود؛ برای کار کردن پروکسی صفحه‌ساز از Git یا CLI دیپلوی کنید.
+
 ### 🔧 عیب‌یابی
 
 - **صفحه 404 می‌دهد:** تقریباً همیشه مشکل Build output directory است — باید `cloudflare-pages` باشد تا `index.html` در ریشه‌ی خروجی قرار بگیرد.

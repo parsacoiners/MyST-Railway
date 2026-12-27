@@ -1,0 +1,31 @@
+# Render Blueprint — deploy the node as a Docker web service from the dashboard.
+#
+# Honest notes:
+# - Render's FREE plan spins the service down after inactivity and has NO
+#   persistent disk — the node identity would reset and earning would break.
+#   This blueprint therefore uses the paid "starter" plan + a persistent
+#   disk. (Render signup itself needs no card; paid plans do.)
+# - For a cheaper always-on node, a small VPS (see docker-compose.yml) or
+#   Railway usually wins — see the hosting table in README.md.
+#
+# Usage: connect this repo in the Render dashboard → Blueprint → Apply,
+# then set MYSTNODES_API_KEY as a secret env var. The node auto-claims on
+# MystNodes at boot and starts scraping/data_transfer automatically.
+
+services:
+  - type: web
+    name: myst-railway-node
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    plan: starter
+    envVars:
+      - key: MYSTNODES_API_KEY
+        sync: false
+      - key: MYST_ACTIVE_SERVICES
+        value: scraping,data_transfer,monitoring
+    disk:
+      name: myst-data
+      mountPath: /var/lib/mysterium-node
+      sizeGB: 1
