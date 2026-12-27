@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the all-in-one Page Maker: maker-single-file/index.html.
+"""Build the all-in-one Page Maker (single self-contained HTML).
 
 The regular Maker lives in cloudflare-pages/ as maker.html + assets/
 (style.css, app.js, maker.js). This script bundles those three asset
@@ -9,6 +9,17 @@ dropped onto any static host (Netlify Drop, a GitHub Pages repo,
 Cloudflare Pages Direct Upload, ...). No build step and no external
 files are needed by the output: CSS and JS are inlined verbatim.
 
+The identical bundle is written to three locations so GitHub Pages
+finds index.html at the site root in EVERY publishing mode:
+
+  * maker-single-file/index.html -- the folder you can open/drop anywhere
+  * index.html (repo root)       -- Pages "Deploy from a branch" -> / (root)
+  * docs/index.html              -- Pages "Deploy from a branch" -> /docs
+
+(The GitHub Actions workflow additionally assembles _site with the
+maker at root + generated pages under /generated/. CI fails if the
+three committed copies drift apart.)
+
 Regenerate after changing cloudflare-pages/maker.html or assets/*:
 
     python3 scripts/build-maker-single.py
@@ -17,7 +28,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "cloudflare-pages"
-OUT = ROOT / "maker-single-file" / "index.html"
+OUTS = [
+    ROOT / "maker-single-file" / "index.html",
+    ROOT / "index.html",
+    ROOT / "docs" / "index.html",
+]
 
 
 def fail(msg: str) -> None:
@@ -107,9 +122,10 @@ def main() -> None:
         if forbidden in html:
             fail(f"standalone output still references {forbidden!r}")
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(html.encode('utf-8'))} bytes)")
+    for out in OUTS:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+        print(f"wrote {out.relative_to(ROOT)} ({len(html.encode('utf-8'))} bytes)")
 
 
 if __name__ == "__main__":
