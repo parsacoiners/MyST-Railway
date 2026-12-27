@@ -1,0 +1,39 @@
+name: Deploy GitHub Pages
+
+# Publishes the companion site in cloudflare-pages/ (the same folder
+# Cloudflare Pages deploys) to GitHub Pages — including any pages the
+# Page Maker (maker.html) commits into cloudflare-pages/generated/.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Enables GitHub Pages (Actions source) automatically if needed.
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: cloudflare-pages
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

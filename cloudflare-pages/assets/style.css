@@ -209,3 +209,55 @@ pre code { background: transparent; padding: 0; }
   .topbar { justify-content: center; text-align: center; }
   .section { padding: 18px; }
 }
+
+/* ---------- Page Maker form ---------- */
+.field { margin: 16px 0; }
+
+.field label { display: block; font-weight: 700; margin-bottom: 6px; }
+
+.field .hint, .hint { color: var(--muted); font-size: .9rem; }
+
+.field input[type="text"],
+.field input[type="password"],
+.field input[type="number"],
+.field textarea {
+  width: 100%;
+  background: #0a0c11;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.field textarea { resize: vertical; }
+
+.ltr-field { direction: ltr; text-align: left; unicode-bidi: embed; }
+
+.check {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400 !important;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.maker-log {
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 64px;
+  max-height: 320px;
+  overflow-y: auto;
+  margin-top: 20px;
+  font-size: .88rem;
+}
+
+.maker-results a {
+  display: block;
+  direction: ltr;
+  text-align: left;
+  margin: 4px 0;
+  word-break: break-all;
+}

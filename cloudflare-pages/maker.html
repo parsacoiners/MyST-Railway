@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>صفحه‌ساز گیت‌هاب | MyST-Railway</title>
+  <meta name="description" content="با توکن گیت‌هاب و تعداد دلخواه، چند صفحه HTML بسازید و روی GitHub Pages منتشر کنید.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lang="fa">
+
+  <header class="topbar">
+    <a class="brand" href="index.html">🚀 MyST-Railway</a>
+    <nav class="top-actions" aria-label="Language / زبان">
+      <div class="lang-switch" role="group" aria-label="زبان / Language">
+        <button type="button" class="lang-btn" data-set-lang="fa" aria-pressed="true">🇮🇷 فارسی</button>
+        <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">🇬🇧 English</button>
+      </div>
+      <a class="btn btn-ghost" href="index.html">🏠 <span data-lang-block="fa">خانه</span><span data-lang-block="en" hidden>Home</span></a>
+      <a class="btn btn-ghost" href="https://github.com/parsacoiners/MyST-Railway" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ======================= فارسی ======================= -->
+    <div data-lang-block="fa" lang="fa">
+      <section class="hero">
+        <p class="pill">صفحه‌ی مخصوص · ساخت خودکار صفحات روی GitHub Pages</p>
+        <h1>📄 صفحه‌ساز گیت‌هاب</h1>
+        <p class="lead">
+          توکن گیت‌هاب و تعداد دلخواه را وارد کنید؛ همان تعداد صفحه‌ی HTML به‌صورت خودکار ساخته،
+          در ریپو کامیت و بعد از دیپلوی روی GitHub Pages (و Cloudflare Pages) در دسترس قرار می‌گیرد.
+        </p>
+      </section>
+
+      <section class="section">
+        <form class="maker-form" novalidate>
+          <div class="field">
+            <label for="token-fa">🔑 توکن گیت‌هاب (PAT)</label>
+            <input id="token-fa" class="maker-token ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="github_pat_... یا ghp_...">
+            <label class="check"><input type="checkbox" class="maker-show-token"> نمایش توکن</label>
+            <p class="hint">
+              توکن را از <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">اینجا</a> بسازید:
+              نوع **Fine-grained**، فقط همین ریپو، مجوز **Contents: Read and write**، و انقضای کوتاه (مثلاً ۷ روز).
+              توکن فقط داخل مرورگر خودتان می‌ماند، مستقیم برای <code>api.github.com</code> ارسال می‌شود و هیچ‌جا ذخیره نمی‌شود.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="repo-fa">📦 ریپو (owner/repo)</label>
+            <input id="repo-fa" class="maker-repo ltr-field" type="text" autocomplete="off" spellcheck="false"
+                   value="parsacoiners/MyST-Railway">
+          </div>
+
+          <div class="field">
+            <label for="branch-fa">🌿 برنچ</label>
+            <input id="branch-fa" class="maker-branch ltr-field" type="text" autocomplete="off" spellcheck="false" value="main">
+            <p class="hint">صفحات در پوشه‌ی <code dir="ltr">cloudflare-pages/generated/</code> همان برنچ ساخته می‌شوند تا در دیپلوی سایت بیایند.</p>
+          </div>
+
+          <div class="field">
+            <label for="count-fa">🔢 تعداد صفحات دلخواه</label>
+            <input id="count-fa" class="maker-count ltr-field" type="number" min="1" max="200" value="5" inputmode="numeric">
+            <p class="hint">بین ۱ تا ۲۰۰ صفحه در هر اجرا (همه در یک کامیت).</p>
+          </div>
+
+          <div class="field">
+            <label for="prefix-fa">🏷️ نام پایه‌ی صفحات</label>
+            <input id="prefix-fa" class="maker-prefix ltr-field" type="text" autocomplete="off" spellcheck="false" value="page">
+            <p class="hint">فایل‌ها می‌شوند <code dir="ltr">page-1.html</code>، <code dir="ltr">page-2.html</code> و… (فقط حروف انگلیسی، عدد، خط تیره و آندرلاین)</p>
+          </div>
+
+          <div class="field">
+            <label for="text-fa">✍️ متن دلخواه هر صفحه (اختیاری)</label>
+            <textarea id="text-fa" class="maker-text" rows="3" placeholder="مثلاً: صفحه‌ی ساخته‌شده با صفحه‌ساز MyST-Railway"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg maker-submit">ساخت صفحات 🚀</button>
+          <p class="hint">بعد از ساخت، یک دقیقه صبر کنید تا GitHub Pages دیپلوی شود؛ لینک هر صفحه در پایان همین‌جا می‌آید.</p>
+        </form>
+
+        <pre class="maker-log" dir="ltr">آماده است. توکن، ریپو و تعداد را وارد کنید و «ساخت صفحات» را بزنید.</pre>
+        <div class="maker-results"></div>
+      </section>
+
+      <section class="section">
+        <h2>🔐 نکات امنیتی توکن</h2>
+        <ul>
+          <li>توکن را با هیچ‌کس به اشتراک نگذارید و در گیت کامیت نکنید؛ اگر لو رفت، فوراً باطلش کنید.</li>
+          <li>بهترین گزینه توکن **Fine-grained** محدود به همین یک ریپو با مجوز Contents است؛ توکن کلاسیک با اسکوپ کامل لازم نیست.</li>
+          <li>این صفحه هیچ‌وقت توکن را ذخیره نمی‌کند؛ بعد از کار، تب را ببندید.</li>
+          <li>ساخت صفحات یعنی کامیت در ریپوی شما؛ مطمئن شوید برنچ هدف همان برنچ انتشار سایت است.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- ======================= English ======================= -->
+    <div data-lang-block="en" lang="en" hidden>
+      <section class="hero">
+        <p class="pill">Special page · Auto-generate pages on GitHub Pages</p>
+        <h1>📄 GitHub Page Maker</h1>
+        <p class="lead">
+          Enter your GitHub token and any number you like; that many HTML pages are generated automatically,
+          committed to the repo, and served after the GitHub Pages (and Cloudflare Pages) deploy.
+        </p>
+      </section>
+
+      <section class="section">
+        <form class="maker-form" novalidate>
+          <div class="field">
+            <label for="token-en">🔑 GitHub token (PAT)</label>
+            <input id="token-en" class="maker-token ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="github_pat_... or ghp_...">
+            <label class="check"><input type="checkbox" class="maker-show-token"> Show token</label>
+            <p class="hint">
+              Create one <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">here</a>:
+              **Fine-grained**, this repo only, **Contents: Read and write** permission, short expiry (e.g. 7 days).
+              The token never leaves your browser — it goes straight to <code>api.github.com</code> and is not stored anywhere.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="repo-en">📦 Repository (owner/repo)</label>
+            <input id="repo-en" class="maker-repo ltr-field" type="text" autocomplete="off" spellcheck="false"
+                   value="parsacoiners/MyST-Railway">
+          </div>
+
+          <div class="field">
+            <label for="branch-en">🌿 Branch</label>
+            <input id="branch-en" class="maker-branch ltr-field" type="text" autocomplete="off" spellcheck="false" value="main">
+            <p class="hint">Pages are created under <code dir="ltr">cloudflare-pages/generated/</code> on that branch, so they ship with the site deploy.</p>
+          </div>
+
+          <div class="field">
+            <label for="count-en">🔢 Number of pages</label>
+            <input id="count-en" class="maker-count ltr-field" type="number" min="1" max="200" value="5" inputmode="numeric">
+            <p class="hint">1 to 200 pages per run (all in a single commit).</p>
+          </div>
+
+          <div class="field">
+            <label for="prefix-en">🏷️ Base file name</label>
+            <input id="prefix-en" class="maker-prefix ltr-field" type="text" autocomplete="off" spellcheck="false" value="page">
+            <p class="hint">Files become <code dir="ltr">page-1.html</code>, <code dir="ltr">page-2.html</code>, … (letters, digits, hyphens, underscores)</p>
+          </div>
+
+          <div class="field">
+            <label for="text-en">✍️ Custom text for each page (optional)</label>
+            <textarea id="text-en" class="maker-text" rows="3" placeholder="e.g. Generated with the MyST-Railway Page Maker"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg maker-submit">Create pages 🚀</button>
+          <p class="hint">After creation, wait about a minute for the GitHub Pages deploy; each page link appears below.</p>
+        </form>
+
+        <pre class="maker-log" dir="ltr">Ready. Enter token, repo and count, then press "Create pages".</pre>
+        <div class="maker-results"></div>
+      </section>
+
+      <section class="section">
+        <h2>🔐 Token security notes</h2>
+        <ul>
+          <li>Never share your token or commit it; revoke it immediately if it leaks.</li>
+          <li>Best choice: a **fine-grained** token scoped to this single repo with Contents permission only — no broad classic token needed.</li>
+          <li>This page never stores the token; close the tab when you are done.</li>
+          <li>Creating pages means committing to your repo — make sure the target branch is the one the site deploys from.</li>
+        </ul>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <span data-lang-block="fa">ساخته‌شده با GitHub API از داخل مرورگر شما — توکن هیچ‌وقت از دستگاه‌تان خارج نمی‌شود مگر به api.github.com · <a href="index.html">بازگشت به خانه</a></span>
+    <span data-lang-block="en" hidden>Built with the GitHub API from your browser — your token only ever goes to api.github.com · <a href="index.html">Back to home</a></span>
+  </footer>
+
+  <script src="assets/app.js"></script>
+  <script src="assets/maker.js"></script>
+</body>
+</html>
