@@ -53,6 +53,7 @@
 - 📄 **صفحه‌ساز (کلادفلر/گیت‌هاب)** — صفحه‌ی مخصوصی که با توکن API شما و تعداد دلخواه، صفحات می‌سازد: مستقیم در Cloudflare Pages یا در ریپو برای GitHub Pages ([`maker.html`](cloudflare-pages/maker.html)).
 - 💾 **ماندگاری identity** — هویت و keystore نود روی Volume ذخیره می‌شود و با redeploy گم نمی‌شود.
 - 🐧 **نسخه‌ی VPS کامل** — `docker-compose.yml` با `NET_ADMIN` و host networking برای سرویس WireGuard واقعی.
+- 📱 **درآمد با گوشی اندرویدی (سریع‌ترین شروع)** — اپ رسمی MystNodes (Google Play یا APK رسمی)؛ راهنمای قدم‌به‌قدم در [`ANDROID-EARN.md`](ANDROID-EARN.md).
 - 🛠️ **اسکریپت‌های مدیریت** — `status` (وضعیت از Tequila API)، `backup` (بکاپ identity)، `update` (آپدیت ایمیج).
 - ⚙️ **Makefile** — دستورات سریع `up / down / logs / status / backup / update / validate`.
 - ✅ **CI** — اعتبارسنجی `railway.json`، سینتکس shell و build ایمیج در GitHub Actions.
@@ -293,7 +294,7 @@ railway volume files download /var/lib/mysterium-node ./myst-backup
 
 ### What this is
 
-A one-click [Railway](https://railway.com) template for a [Mysterium Network](https://mysterium.network) node, plus a Docker Compose setup for a **real** WireGuard node on a VPS, with helper scripts and CI.
+A one-click [Railway](https://railway.com) template for a [Mysterium Network](https://mysterium.network) node, plus a Docker Compose setup for a **real** WireGuard node on a VPS, with helper scripts and CI. Fastest zero-setup start: the official Android app — see [`ANDROID-EARN.md`](ANDROID-EARN.md).
 
 ### ⚠️ Railway limitation (read first)
 
