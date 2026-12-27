@@ -18,7 +18,12 @@
 
 > **English:** One-click Railway template for a Mysterium Network node (Node UI / Tequila API), plus a Docker Compose setup for a real WireGuard node on a VPS, with backup/status/update scripts.
 
-**🌐 زبان:** فارسی | English
+<p align="center">
+  <a href="#fa"><img src="https://img.shields.io/badge/%F0%9F%87%AE%F0%9F%87%B7%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-6C47FF?style=for-the-badge" alt="فارسی"></a>
+  <a href="#en"><img src="https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7%20English-0B0D0E?style=for-the-badge" alt="English"></a>
+</p>
+
+**🌐 زبان / Language:** [🇮🇷 فارسی](#fa) · [🇬🇧 English](#en)
 
 ---
 
@@ -28,6 +33,7 @@
 |---|---|
 | سریع Node UI نود را روی Railway بالا بیاورم | دکمه‌ی **Deploy on Railway** + Volume |
 | نود واقعی VPN بسازم و درآمد بگیرم | `docker-compose.yml` روی VPS |
+| سایت راهنما + وضعیت نود را روی Cloudflare Pages بگذارم | پوشه‌ی [`cloudflare-pages/`](cloudflare-pages/) (بخش ☁️ پایین) |
 | وضعیت نود را از CLI ببینم | `make status` |
 | از identity نود بکاپ بگیرم | `make backup` |
 | نود را آپدیت کنم | `make update` |
@@ -188,7 +194,11 @@ railway volume files download /var/lib/mysterium-node ./myst-backup
 
 ---
 
+<a id="en"></a>
+
 ## 🇬🇧 English
+
+[🇮🇷 فارسی](#fa) ⬆️
 
 ### What this is
 
@@ -206,6 +216,19 @@ A real Mysterium node needs `CAP_NET_ADMIN` and `--net host` to create WireGuard
 4. Open the public domain → Node UI. Set a strong password on first login.
 
 `PORT` is injected by Railway automatically; the node binds the UI to `0.0.0.0:$PORT`. Optional: `MYST_ACTIVE_SERVICES` overrides the default `scraping,data_transfer,monitoring` (never add `dvpn`/`wireguard` on Railway — they need TUN).
+
+### ☁️ Companion site on Cloudflare Pages (guide + node status)
+
+`cloudflare-pages/` contains a bilingual (FA/EN, with a language switch button) static site you can publish on **Cloudflare Pages**: install guide, income-mode explanation, and a "node status" button backed by a small Pages Function.
+
+> ⚠️ Cloudflare Pages hosts **static sites only** — the Mysterium node does **not** run there (no Docker, no long-lived processes). The node stays on **Railway** or your **VPS**; Pages is just your guide/dashboard page.
+
+Quick version (full آموزش/install guide: [`cloudflare-pages/README.md`](cloudflare-pages/README.md)):
+
+1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, pick `parsacoiners/MyST-Railway`.
+2. Build settings: **Framework preset = None**, **Build command empty**, **Build output directory = `cloudflare-pages`** → Deploy.
+3. Optional: set env var `MYST_NODE_URL` (Production) to your Node UI URL, e.g. `https://<your-app>.up.railway.app`, then redeploy — this powers the status button.
+4. Or via CLI: `npx wrangler pages deploy cloudflare-pages --project-name myst-railway`
 
 ### Quick start — VPS (real node)
 
@@ -248,3 +271,4 @@ Open `http://<vps-ip>:4449`, claim the node in [MMN](https://my.mysterium.networ
 - MMN (claim نود و بونو): <https://my.mysterium.network>
 - ایمیج Docker: <https://hub.docker.com/r/mysteriumnetwork/myst>
 - Railway: <https://railway.com>
+- Cloudflare Pages: <https://pages.cloudflare.com> — آموزش نصب این ریپو: [`cloudflare-pages/README.md`](cloudflare-pages/README.md)
