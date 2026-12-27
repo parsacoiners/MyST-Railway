@@ -31,3 +31,9 @@
   to = "/.netlify/functions/status"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/api/netlify-proxy"
+  to = "/.netlify/functions/netlify-proxy"
+  status = 200
+  force = true

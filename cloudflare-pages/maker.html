@@ -31,17 +31,77 @@
         <h1>📄 صفحه‌ساز</h1>
         <p class="lead">
           توکن و تعداد دلخواه را وارد کنید؛ همان تعداد صفحه ساخته و منتشر می‌شود.
-          دو حالت دارد: <strong>Cloudflare</strong> (مستقیم در Cloudflare Pages) و <strong>GitHub</strong> (در ریپو، برای GitHub Pages).
+          سه حالت دارد: <strong>Netlify</strong>، <strong>Cloudflare</strong> (مستقیم در همان پلتفرم) و <strong>GitHub</strong> (در ریپو، برای GitHub Pages).
         </p>
       </section>
 
       <div class="mode-tabs" role="group" aria-label="حالت ساخت">
-        <button type="button" class="btn mode-btn" data-mode="cloudflare" aria-pressed="true">☁️ Cloudflare</button>
+        <button type="button" class="btn mode-btn" data-mode="netlify" aria-pressed="true">🟢 Netlify</button>
+        <button type="button" class="btn mode-btn" data-mode="cloudflare" aria-pressed="false">☁️ Cloudflare</button>
         <button type="button" class="btn mode-btn" data-mode="github" aria-pressed="false">🐙 GitHub</button>
       </div>
 
+      <!-- حالت نتلیفای -->
+      <div data-mode-panel="netlify">
+      <section class="section">
+        <h2>🟢 ساخت مستقیم در Netlify</h2>
+        <form class="nf-form" novalidate>
+          <div class="field">
+            <label for="nf-token-fa">🔑 توکن Netlify (Personal access token)</label>
+            <input id="nf-token-fa" class="nf-token ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="Netlify personal access token…">
+            <label class="check"><input type="checkbox" class="nf-show-token"> نمایش توکن</label>
+            <p class="hint">
+              از <a href="https://app.netlify.com/user/applications" target="_blank" rel="noopener">app.netlify.com/user/applications</a> ← بخش **Personal access tokens** ← **New access token** بسازید.
+              این توکن دسترسی کامل به اکانت Netlify شما دارد؛ فقط داخل مرورگر خودتان استفاده می‌شود (روی Cloudflare Pages/Netlify از طریق پروکسی هم‌مبدأ، روی GitHub Pages مستقیم برای <code>api.netlify.com</code>)، ذخیره نمی‌شود و بعد از کار باطلش کنید.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="nf-count-fa">🔢 تعداد سایت‌های دلخواه</label>
+            <input id="nf-count-fa" class="nf-count ltr-field" type="number" min="1" max="100" value="5" inputmode="numeric">
+            <p class="hint">بین ۱ تا ۱۰۰ سایت در هر اجرا. نام‌ها می‌شوند <code dir="ltr">myst-page-1</code>، <code dir="ltr">myst-page-2</code> و… و آدرس هر کدام <code dir="ltr">https://name.netlify.app</code> است.</p>
+          </div>
+
+          <div class="field">
+            <label for="nf-prefix-fa">🏷️ نام پایه سایت‌ها</label>
+            <input id="nf-prefix-fa" class="nf-prefix ltr-field" type="text" autocomplete="off" spellcheck="false" value="myst-page">
+            <p class="hint">فقط حروف کوچک انگلیسی، عدد و خط تیره؛ باید با حرف شروع شود. نام <code dir="ltr">*.netlify.app</code> در کل Netlify یکتا است — اگر گرفته شده بود، خطا می‌گیرید و ادامه پیدا می‌کند، یک نام دیگر بگذارید.</p>
+          </div>
+
+          <div class="field">
+            <label for="nf-text-fa">✍️ متن صفحه اصلی هر سایت (اختیاری)</label>
+            <textarea id="nf-text-fa" class="nf-text" rows="3" placeholder="مثلاً: صفحه‌ی ساخته‌شده با صفحه‌ساز MyST-Railway روی Netlify"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="nf-myst-fa">🔑 توکن MystNodes — مرحله ۲ (اختیاری)</label>
+            <input id="nf-myst-fa" class="nf-mystnodes ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="MYSTNODES_API_KEY…">
+            <label class="check"><input type="checkbox" class="nf-show-mystnodes"> نمایش توکن</label>
+            <p class="hint">بعد از ساخت سایت‌ها، برای هر کدام صفحه‌ی فعال‌سازی اسلات نود دیپلوی و فایل env خصوصی (فقط دانلود محلی) آماده می‌شود تا نود روی Railway/VPS خودش به MystNodes وصل و خودکار فعال شود. توکن داخل صفحات عمومی منتشر نمی‌شود.</p>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="nf-activate" checked> فعال‌سازی خودکار همه‌ی اسلات‌ها با MystNodes (صفحه‌ی Activation برای هر نود + فایل env محلی + کیت VPS)</label>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="nf-deploy" checked> بعد از ساخت سایت، فایل index.html را هم دیپلوی کنم (صفحه‌ی زنده بالا بیاید)</label>
+            <p class="hint">اگر تیک برداشته شود فقط سایت خالی ساخته می‌شود و آدرس آن تا اولین دیپلوی 404 می‌دهد.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg nf-submit">ساخت سایت‌ها در Netlify 🚀</button>
+          <p class="hint">لینک هر سایت (<code dir="ltr">https://name.netlify.app</code>) بعد از ساخت در پایین همین‌جا می‌آید.</p>
+        </form>
+
+        <pre class="nf-log" dir="ltr">آماده است. توکن Netlify و تعداد را وارد کنید و «ساخت سایت‌ها در Netlify» را بزنید.</pre>
+        <div class="nf-results maker-results"></div>
+      </section>
+      </div>
+
       <!-- حالت کلادفلر -->
-      <div data-mode-panel="cloudflare">
+      <div data-mode-panel="cloudflare" hidden>
       <section class="section">
         <h2>☁️ ساخت مستقیم در Cloudflare Pages</h2>
         <form class="cf-form" novalidate>
@@ -190,17 +250,77 @@
         <h1>📄 Page Maker</h1>
         <p class="lead">
           Enter a token and any number you like; that many pages are created and published.
-          Two modes: <strong>Cloudflare</strong> (directly on Cloudflare Pages) and <strong>GitHub</strong> (into the repo, for GitHub Pages).
+          Three modes: <strong>Netlify</strong>, <strong>Cloudflare</strong> (directly on that platform) and <strong>GitHub</strong> (into the repo, for GitHub Pages).
         </p>
       </section>
 
       <div class="mode-tabs" role="group" aria-label="Creation mode">
-        <button type="button" class="btn mode-btn" data-mode="cloudflare" aria-pressed="true">☁️ Cloudflare</button>
+        <button type="button" class="btn mode-btn" data-mode="netlify" aria-pressed="true">🟢 Netlify</button>
+        <button type="button" class="btn mode-btn" data-mode="cloudflare" aria-pressed="false">☁️ Cloudflare</button>
         <button type="button" class="btn mode-btn" data-mode="github" aria-pressed="false">🐙 GitHub</button>
       </div>
 
+      <!-- Netlify mode -->
+      <div data-mode-panel="netlify">
+      <section class="section">
+        <h2>🟢 Create directly on Netlify</h2>
+        <form class="nf-form" novalidate>
+          <div class="field">
+            <label for="nf-token-en">🔑 Netlify token (Personal access token)</label>
+            <input id="nf-token-en" class="nf-token ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="Netlify personal access token…">
+            <label class="check"><input type="checkbox" class="nf-show-token"> Show token</label>
+            <p class="hint">
+              Create one at <a href="https://app.netlify.com/user/applications" target="_blank" rel="noopener">app.netlify.com/user/applications</a> → **Personal access tokens** → **New access token**.
+              This token has full access to your Netlify account; it stays in your browser (via the same-origin proxy on Cloudflare Pages/Netlify, or directly to <code>api.netlify.com</code> on GitHub Pages), is never stored — revoke it when done.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="nf-count-en">🔢 Number of sites</label>
+            <input id="nf-count-en" class="nf-count ltr-field" type="number" min="1" max="100" value="5" inputmode="numeric">
+            <p class="hint">1 to 100 sites per run. Names become <code dir="ltr">myst-page-1</code>, <code dir="ltr">myst-page-2</code>, … and each URL is <code dir="ltr">https://name.netlify.app</code>.</p>
+          </div>
+
+          <div class="field">
+            <label for="nf-prefix-en">🏷️ Base site name</label>
+            <input id="nf-prefix-en" class="nf-prefix ltr-field" type="text" autocomplete="off" spellcheck="false" value="myst-page">
+            <p class="hint">Lowercase letters, digits and hyphens only; must start with a letter. The <code dir="ltr">*.netlify.app</code> name is globally unique — if taken, that site errors and the run continues; pick another base name.</p>
+          </div>
+
+          <div class="field">
+            <label for="nf-text-en">✍️ Homepage text for each site (optional)</label>
+            <textarea id="nf-text-en" class="nf-text" rows="3" placeholder="e.g. Generated with the MyST-Railway Page Maker on Netlify"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="nf-myst-en">🔑 MystNodes token — step 2 (optional)</label>
+            <input id="nf-myst-en" class="nf-mystnodes ltr-field" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="MYSTNODES_API_KEY…">
+            <label class="check"><input type="checkbox" class="nf-show-mystnodes"> Show token</label>
+            <p class="hint">After creating the sites, each one gets its node-slot Activation page deployed and a private local env file prepared, so the node on Railway/VPS connects to MystNodes by itself and auto-activates. The token is never published inside the public pages.</p>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="nf-activate" checked> Auto-activate all slots with MystNodes (Activation page per node + local env file + VPS kit)</label>
+          </div>
+
+          <div class="field">
+            <label class="check"><input type="checkbox" class="nf-deploy" checked> Also deploy an index.html after creating each site (page goes live)</label>
+            <p class="hint">If unchecked, only empty sites are created and their URLs return 404 until the first deploy.</p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg nf-submit">Create sites on Netlify 🚀</button>
+          <p class="hint">Each site link (<code dir="ltr">https://name.netlify.app</code>) appears below as soon as it is created.</p>
+        </form>
+
+        <pre class="nf-log" dir="ltr">Ready. Enter your Netlify token and count, then press "Create sites on Netlify".</pre>
+        <div class="nf-results maker-results"></div>
+      </section>
+      </div>
+
       <!-- Cloudflare mode -->
-      <div data-mode-panel="cloudflare">
+      <div data-mode-panel="cloudflare" hidden>
       <section class="section">
         <h2>☁️ Create directly on Cloudflare Pages</h2>
         <form class="cf-form" novalidate>

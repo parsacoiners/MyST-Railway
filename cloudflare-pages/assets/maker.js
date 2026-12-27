@@ -827,7 +827,7 @@
     var saved = null;
     try { saved = localStorage.getItem("myst-maker-mode"); } catch (e) { /* ignore */ }
     function setMode(mode) {
-      if (mode !== "cloudflare" && mode !== "github") mode = "cloudflare";
+      if (mode !== "netlify" && mode !== "cloudflare" && mode !== "github") mode = "netlify";
       document.body.dataset.makerMode = mode;
       document.querySelectorAll("[data-mode-panel]").forEach(function (p) {
         p.hidden = p.getAttribute("data-mode-panel") !== mode;
@@ -840,7 +840,7 @@
     document.querySelectorAll(".mode-btn").forEach(function (b) {
       b.addEventListener("click", function () { setMode(b.dataset.mode); });
     });
-    setMode(saved || "cloudflare");
+    setMode(saved || "netlify");
   }
 
   function initCfForm() {
@@ -953,10 +953,383 @@
     });
   }
 
+  /* ================= Netlify mode =================
+   *
+   * Creates Netlify sites with a personal access token and deploys a
+   * generated index.html via the digest flow:
+   *   GET /api/v1/user (verify) → GET /api/v1/sites (existing)
+   *   → POST /api/v1/sites {name} → POST .../deploys {files:{"/index.html":sha1}}
+   *   → PUT /api/v1/deploys/{id}/files/index.html (when required)
+   * Calls go through the same-origin /api/netlify-proxy Function when
+   * hosted on Cloudflare Pages/Netlify, and directly to
+   * api.netlify.com otherwise (e.g. GitHub Pages). Token in-memory only.
+   */
+
+  var MAX_NF_SITES = 100;
+
+  var NF_TEXT = {
+    fa: {
+      start: "شروع ساخت در Netlify…",
+      tokenMissing: "توکن Netlify را وارد کنید.",
+      countBad: "تعداد باید عدد صحیح بین ۱ تا ۱۰۰ باشد.",
+      prefixBad: "نام پایه باید با حرف کوچک شروع شود و فقط شامل حروف کوچک، عدد و خط تیره باشد (حداکثر ۵۰ کاراکتر).",
+      mystnodesBad: "توکن MystNodes خیلی کوتاه است (حداقل ۸ کاراکتر).",
+      userOk: "حساب Netlify پیدا شد: ",
+      sitesFound: "سایت‌های موجود در اکانت: ",
+      siteExists: "از قبل هست؛ روی همان دیپلوی می‌شود: ",
+      creating: "در حال ساخت سایت ",
+      created: "ساخته شد: ",
+      deploying: "در حال دیپلوی index.html برای ",
+      deployed: "دیپلوی شد: ",
+      deployFailed: "سایت ساخته شد ولی دیپلوی خطا داد — ",
+      createFailed: "ساخت سایت ناموفق بود — ",
+      networkFail: "ارتباط با api.netlify.com برقرار نشد (ممکن است محدودیت CORS مرورگر باشد؛ صفحه‌ساز را روی Cloudflare Pages یا Netlify باز کنید تا پروکسی کار کند). جزئیات در کنسول (F12) است.",
+      tokenInvalid: "توکن Netlify نامعتبر است یا منقضی شده؛ یک توکن جدید بسازید.",
+      done: "تمام شد! 🎉",
+      failed: "خطا: "
+    },
+    en: {
+      start: "Creating on Netlify…",
+      tokenMissing: "Enter your Netlify token.",
+      countBad: "Count must be a whole number between 1 and 100.",
+      prefixBad: "Base name must start with a lowercase letter and contain only lowercase letters, digits and hyphens (max 50 chars).",
+      mystnodesBad: "MystNodes token is too short (minimum 8 characters).",
+      userOk: "Netlify account found: ",
+      sitesFound: "Existing sites in the account: ",
+      siteExists: "Already exists; deploying to it: ",
+      creating: "Creating site ",
+      created: "Created: ",
+      deploying: "Deploying index.html to ",
+      deployed: "Deployed: ",
+      deployFailed: "Site created but the deploy failed — ",
+      createFailed: "Site creation failed — ",
+      networkFail: "Could not reach api.netlify.com (likely a browser CORS limit; open the Maker on Cloudflare Pages or Netlify so the proxy applies). Details in the console (F12).",
+      tokenInvalid: "Netlify token is invalid or expired; create a new one.",
+      done: "Done! 🎉",
+      failed: "Error: "
+    }
+  };
+
+  function nfT(lang) {
+    return NF_TEXT[lang === "en" ? "en" : "fa"];
+  }
+
+  async function sha1Hex(text) {
+    var digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(String(text)));
+    return Array.from(new Uint8Array(digest)).map(function (b) {
+      return (b < 16 ? "0" : "") + b.toString(16);
+    }).join("");
+  }
+
+  function validateNfInputs(values, lang) {
+    var msg = nfT(lang);
+    var token = String(values.token || "").trim();
+    if (!token) throw new Error(msg.tokenMissing);
+
+    var count = Number(values.count);
+    if (!Number.isInteger(count) || count < 1 || count > MAX_NF_SITES) throw new Error(msg.countBad);
+
+    var prefix = String(values.prefix || "").trim().toLowerCase();
+    if (!/^[a-z]([a-z0-9-]*[a-z0-9])?$/.test(prefix) || prefix.length > 50) throw new Error(msg.prefixBad);
+
+    var mystnodesKey = String(values.mystnodesKey || "").trim();
+    if (mystnodesKey && mystnodesKey.length < 8) throw new Error(msg.mystnodesBad);
+
+    return {
+      token: token,
+      count: count,
+      prefix: prefix,
+      customText: String(values.customText || "").trim(),
+      deploy: values.deploy !== false,
+      mystnodesKey: mystnodesKey,
+      activate: values.activate !== false
+    };
+  }
+
+  async function nfFetchViaProxy(auth, method, path, body, contentType) {
+    var headers = { "x-nf-auth": auth, "x-nf-path": path, "x-nf-method": method };
+    var payload = null;
+    if (body !== undefined && body !== null) {
+      payload = body; // string: JSON string or raw file contents
+      headers["Content-Type"] = contentType || "application/json";
+    }
+    var res = await fetch("/api/netlify-proxy", { method: "POST", headers: headers, body: payload });
+    var text = await res.text();
+    var data = null;
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+    if (data && typeof data === "object") {
+      return { status: res.status, data: data };
+    }
+    return null; // static host answered HTML/empty -> caller falls back to direct
+  }
+
+  async function nfApiRaw(auth, method, path, body, opts) {
+    opts = opts || {};
+    var lang = opts.lang || "fa";
+
+    var result = null;
+    try {
+      result = await nfFetchViaProxy(auth, method, path, body, opts.contentType);
+    } catch (e) {
+      result = null; // proxy unreachable (e.g. GitHub Pages) -> direct call below
+    }
+
+    if (!result) {
+      var headers = { Authorization: "Bearer " + auth };
+      if (body !== undefined && body !== null) {
+        headers["Content-Type"] = opts.contentType || "application/json";
+      }
+      var res;
+      try {
+        res = await fetch("https://api.netlify.com" + path, {
+          method: method, headers: headers,
+          body: body === undefined ? null : body
+        });
+      } catch (e) {
+        var netErr = new Error(nfT(lang).networkFail);
+        netErr.network = true;
+        throw netErr;
+      }
+      var directData = null;
+      try { directData = await res.json(); } catch (e) { directData = null; }
+      result = { status: res.status, data: directData };
+    }
+
+    if (result.status < 200 || result.status >= 300) {
+      var d = result.data || {};
+      var e0 = d.errors && d.errors[0];
+      var err = new Error(d.message || (e0 && e0.message) || ("HTTP " + result.status));
+      err.status = result.status;
+      throw err;
+    }
+    return result.data;
+  }
+
+  async function nfListSites(token, lang) {
+    var byName = new Map();
+    var page = 1;
+    for (;;) {
+      var sites = await nfApiRaw(token, "GET", "/api/v1/sites?per_page=100&page=" + page, null, { lang: lang });
+      if (!Array.isArray(sites) || sites.length === 0) break;
+      sites.forEach(function (s) { if (s && s.name) byName.set(s.name, s); });
+      if (sites.length < 100) break;
+      page++;
+    }
+    return byName;
+  }
+
+  async function nfDeployIndex(token, siteId, html, lang) {
+    var sha = await sha1Hex(html);
+    var dep = await nfApiRaw(token, "POST", "/api/v1/sites/" + siteId + "/deploys",
+      JSON.stringify({ files: { "/index.html": sha } }), { lang: lang });
+    if (dep && Array.isArray(dep.required) && dep.required.indexOf(sha) !== -1) {
+      await nfApiRaw(token, "PUT", "/api/v1/deploys/" + dep.id + "/files/index.html", html,
+        { lang: lang, contentType: "application/octet-stream" });
+    }
+    // Best-effort poll until the deploy is ready.
+    for (var k = 0; k < 5; k++) {
+      try {
+        var cur = await nfApiRaw(token, "GET", "/api/v1/deploys/" + dep.id, null, { lang: lang });
+        if (cur && cur.state === "ready") break;
+        if (cur && cur.state === "error") throw new Error("Netlify deploy state: error");
+      } catch (e) {
+        if (e && /deploy state/.test(e.message)) throw e;
+        break;
+      }
+      await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+    }
+    return dep;
+  }
+
+  async function createNfSites(input, lang, log) {
+    var msg = nfT(lang);
+    var cmsg = cfT(lang);
+
+    var user;
+    try {
+      user = await nfApiRaw(input.token, "GET", "/api/v1/user", null, { lang: lang });
+    } catch (e) {
+      if (e.status === 401) throw new Error(msg.tokenInvalid);
+      throw e;
+    }
+    log(msg.userOk + (user && (user.email || user.full_name || user.id) ? (user.email || user.full_name || user.id) : "?"));
+
+    var existing = await nfListSites(input.token, lang);
+    log(msg.sitesFound + existing.size);
+
+    var results = [];
+    for (var i = 1; i <= input.count; i++) {
+      var name = input.prefix + "-" + i;
+      var entry = { name: name, url: "https://" + name + ".netlify.app", siteId: null, created: false, exists: false, deployError: null, error: null, html: null };
+      var stage = "create";
+      try {
+        var site = existing.get(name) || null;
+        if (site) {
+          entry.exists = true;
+          entry.siteId = site.id;
+          if (site.ssl_url || site.url) entry.url = site.ssl_url || site.url;
+          log(msg.siteExists + name);
+        } else {
+          log(msg.creating + name + " …");
+          site = await nfApiRaw(input.token, "POST", "/api/v1/sites", JSON.stringify({ name: name }), { lang: lang });
+          entry.created = true;
+          entry.siteId = site.id;
+          if (site.ssl_url || site.url) entry.url = site.ssl_url || site.url;
+          log(msg.created + name + " → " + entry.url);
+        }
+        if (input.deploy) {
+          stage = "deploy";
+          var html = input.activate
+            ? buildActivationHtml({ lang: lang, index: i, total: input.count, slotName: name })
+            : buildPageHtml({ lang: lang, index: i, total: input.count, prefix: name, customText: input.customText });
+          entry.html = html;
+          log(msg.deploying + name + " …");
+          await nfDeployIndex(input.token, entry.siteId, html, lang);
+          log(msg.deployed + name + " → " + entry.url);
+        }
+      } catch (e) {
+        console.error(e);
+        if (stage === "deploy") {
+          entry.deployError = e.message;
+          log(msg.deployFailed + name + " — " + e.message);
+        } else {
+          entry.error = e.message;
+          log(msg.createFailed + name + " — " + e.message);
+        }
+      }
+      results.push(entry);
+    }
+
+    if (input.activate) {
+      log(cmsg.activateStart);
+      if (input.mystnodesKey) {
+        var masked = "****" + input.mystnodesKey.slice(-4);
+        results.forEach(function (r) {
+          if (r.created || r.exists) {
+            log(cmsg.slotReady + r.name + " → MYSTNODES_API_KEY=" + masked + " (" + cmsg.envHintLog + ")");
+          }
+        });
+      } else {
+        log(cmsg.noKeyWarn);
+      }
+    }
+    log(msg.done);
+    return { results: results };
+  }
+
+  function initNfForm() {
+    document.querySelectorAll(".nf-form").forEach(function (form) {
+      var root = form.closest("[data-lang-block]") || document;
+      var logEl = root.querySelector(".nf-log");
+      var resultsEl = root.querySelector(".nf-results");
+      var submitBtn = form.querySelector(".nf-submit");
+      var tokenEl = form.querySelector(".nf-token");
+      var showToggle = form.querySelector(".nf-show-token");
+      var mystEl = form.querySelector(".nf-mystnodes");
+      var showMystToggle = form.querySelector(".nf-show-mystnodes");
+
+      function log(line) {
+        if (!logEl) return;
+        logEl.textContent += (logEl.textContent.endsWith("\n") || logEl.textContent === "" ? "" : "\n") + line + "\n";
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      if (showToggle && tokenEl) {
+        showToggle.addEventListener("change", function () {
+          tokenEl.type = showToggle.checked ? "text" : "password";
+        });
+      }
+      if (showMystToggle && mystEl) {
+        showMystToggle.addEventListener("change", function () {
+          mystEl.type = showMystToggle.checked ? "text" : "password";
+        });
+      }
+
+      form.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var lang = document.body.dataset.lang === "en" ? "en" : "fa";
+        var msg = nfT(lang);
+        var cmsg = cfT(lang);
+        if (resultsEl) resultsEl.innerHTML = "";
+        if (logEl) logEl.textContent = "";
+        if (submitBtn) submitBtn.disabled = true;
+
+        var input;
+        try {
+          var deployEl = form.querySelector(".nf-deploy");
+          input = validateNfInputs({
+            token: tokenEl ? tokenEl.value : "",
+            count: (form.querySelector(".nf-count") || {}).value || "",
+            prefix: (form.querySelector(".nf-prefix") || {}).value || "",
+            customText: (form.querySelector(".nf-text") || {}).value || "",
+            deploy: deployEl ? deployEl.checked : true,
+            mystnodesKey: mystEl ? mystEl.value : "",
+            activate: form.querySelector(".nf-activate") ? form.querySelector(".nf-activate").checked : true
+          }, lang);
+        } catch (err) {
+          log(msg.failed + err.message);
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
+
+        log(msg.start);
+        try {
+          var out = await createNfSites(input, lang, log);
+          if (resultsEl) {
+            out.results.forEach(function (r) {
+              if (r.error && !r.created && !r.exists) return;
+              var a = document.createElement("a");
+              a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+              a.textContent = r.url;
+              resultsEl.appendChild(a);
+              if (r.deployError && r.html) {
+                var dl = document.createElement("a");
+                dl.href = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
+                dl.download = "index.html";
+                dl.textContent = cmsg.downloadHint + " (" + r.name + ")";
+                resultsEl.appendChild(dl);
+              }
+              if (input.activate) {
+                var kit = document.createElement("a");
+                kit.href = URL.createObjectURL(new Blob([buildSlotCompose(r.name)], { type: "text/yaml" }));
+                kit.download = "docker-compose." + r.name + ".yml";
+                kit.textContent = cmsg.kitDownload + " (" + r.name + ")";
+                resultsEl.appendChild(kit);
+              }
+            });
+            if (input.mystnodesKey) {
+              var envText = [
+                "# MyST-Railway Page Maker - MystNodes activation env (KEEP PRIVATE)",
+                "# Set MYSTNODES_API_KEY on EACH node (Railway Variables or VPS .env),",
+                "# then redeploy/start: the node connects to MystNodes by itself,",
+                "# auto-claims, and starts its earning services automatically.",
+                "# Slots created: " + out.results.map(function (r) { return r.name; }).join(", "),
+                "MYSTNODES_API_KEY=" + input.mystnodesKey,
+                "MYST_ACTIVE_SERVICES=scraping,data_transfer,monitoring",
+                ""
+              ].join("\n");
+              var envA = document.createElement("a");
+              envA.href = URL.createObjectURL(new Blob([envText], { type: "text/plain" }));
+              envA.download = "mystnodes-activation.env";
+              envA.textContent = cmsg.envDownload;
+              resultsEl.appendChild(envA);
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          log(msg.failed + err.message);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    });
+  }
+
   /* ---------------- DOM wiring (browser only) ---------------- */
 
   function init() {
     initModeTabs();
+    initNfForm();
     initCfForm();
     document.querySelectorAll(".maker-form").forEach(function (form) {
       var root = form.closest("[data-lang-block]") || document;
@@ -1057,6 +1430,9 @@
       buildActivationHtml: buildActivationHtml,
       buildSlotCompose: buildSlotCompose,
       cfApiRaw: cfApiRaw,
+      sha1Hex: sha1Hex,
+      validateNfInputs: validateNfInputs,
+      nfApiRaw: nfApiRaw,
       MAX_CF_PAGES: MAX_CF_PAGES
     };
   }
