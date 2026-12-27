@@ -155,6 +155,8 @@
 
 **🟢 حالت Netlify (مستقیم در Netlify):** یک Personal access token از `app.netlify.com/user/applications` بگیرید و در صفحه‌ساز با تعداد دلخواه وارد کنید؛ ابزار سایت‌ها را می‌سازد و `index.html` را با API روی آن‌ها دیپلوی می‌کند (آدرس `<name>.netlify.app`). روی Cloudflare Pages/Netlify درخواست‌ها از پروکسی هم‌مبدأ `/api/netlify-proxy` رد می‌شوند؛ روی GitHub Pages اتصال مستقیم به API تلاش می‌شود.
 
+**📄 نسخه تک‌فایل (همه‌چیز داخل یک HTML):** فولدر `maker-single-file/` فقط یک `index.html` دارد که CSS و JS داخل خودش است — همان فایل را مستقیم در مرورگر باز کنید، یا کل فولدر را در Netlify Drop / Cloudflare Pages (Direct Upload) / GitHub Pages آپلود کنید؛ هیچ فایل دیگری لازم نیست. این فایل از نسخه‌ی اصلی با `python3 scripts/build-maker-single.py` ساخته می‌شود (راهنما: `maker-single-file/README.md`).
+
 **🐙 حالت GitHub (در ریپو، برای GitHub Pages):** با توکن Fine-grained گیت‌هاب (فقط همین ریپو، Contents: Read and write) صفحات در پوشه‌ی `cloudflare-pages/generated/` در یک کامیت ساخته می‌شوند.
 
 > ℹ️ انتشار روی GitHub Pages: ورک‌فلو‌ی `.github/workflows/pages.yml` پوشه‌ی `cloudflare-pages/` را از برنچ `main` دیپلوی می‌کند. فعال‌سازی اولیه‌ی Pages باید **یک بار دستی** انجام شود: Settings → Pages → Build and deployment → Source: **GitHub Actions** (توکن خودکار ورک‌فلو اجازه‌ی ساخت سایت Pages را ندارد).
@@ -314,6 +316,8 @@ Inside the site there is a **special Page Maker page**: [`cloudflare-pages/maker
 4. **Step 2 — automatic MystNodes activation:** also enter the MystNodes token; each slot gets an Activation page deployed and a private env file prepared (local download only, never inside the public pages). On each node (Railway/VPS), setting `MYSTNODES_API_KEY` and redeploying makes the node **connect to MystNodes by itself, auto-claim, and start its services** — note the VPN node itself does not run on Cloudflare; Cloudflare only hosts each slot's page. Each slot also gets a ready-to-run VPS kit (`docker-compose.<slot>.yml`) downloadable from the Maker — put the token in a neighbouring `.env` and run `docker compose up -d`.
 
 **🟢 Netlify mode (directly on Netlify):** paste a Netlify personal access token (from `app.netlify.com/user/applications`) and any count into the Maker; it creates the sites and deploys `index.html` via the Netlify API (`<name>.netlify.app`). On Cloudflare Pages/Netlify the calls go through the same-origin `/api/netlify-proxy`; on GitHub Pages it tries the API directly.
+
+**📄 Single-file version (everything in one HTML):** the `maker-single-file/` folder holds a single `index.html` with all CSS/JS inlined — open that file directly in a browser, or drop the folder onto Netlify Drop / Cloudflare Pages (Direct Upload) / GitHub Pages; no other files needed. Generated from the main Maker with `python3 scripts/build-maker-single.py` (guide: `maker-single-file/README.md`).
 
 **🐙 GitHub mode (into the repo, for GitHub Pages):** with a fine-grained GitHub token (this repo only, Contents: Read and write) the pages are committed under `cloudflare-pages/generated/` in a single commit.
 
