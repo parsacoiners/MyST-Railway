@@ -20,8 +20,13 @@
    `maker-single-file` را بکشید و رها کنید.
 3. **Cloudflare Pages:** داشبورد Cloudflare ← Workers & Pages ← Create ←
    Direct Upload، همین فولدر را آپلود کنید.
-4. **GitHub Pages:** همین فولدر را در ریپوی خودتان بگذارید و از
-   Settings → Pages روی این پوشه منتشر کنید.
+4. **GitHub Pages:** در همین ریپو آماده است — ورک‌فلوی
+   `.github/workflows/pages.yml` همین `index.html` را در ریشه‌ی سایت
+   منتشر می‌کند؛ کافی است یک بار در Settings → Pages ← Source را روی
+   **GitHub Actions** بگذارید (در حالت «Deploy from a branch» فقط
+   `/ (root)` و `/docs` قابل انتخاب‌اند و فولدر دلخواه در کار نیست).
+   برای ریپوی دیگر: یا همین ورک‌فلو را کپی کنید، یا فایل را در
+   پوشه‌ی `docs/` بگذارید و در Pages گزینه‌ی `/docs` را انتخاب کنید.
 
 > روی هاست‌های استاتیکِ بدون تابع (مثل باز کردن مستقیم فایل یا GitHub Pages)،
 > ابزار مستقیم به API همان سرویس وصل می‌شود. اگر مرورگر به‌خاطر CORS اجازه نداد

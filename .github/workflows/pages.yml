@@ -1,8 +1,13 @@
 name: Deploy GitHub Pages
 
-# Publishes the companion site in cloudflare-pages/ (the same folder
-# Cloudflare Pages deploys) to GitHub Pages — including any pages the
-# Page Maker (maker.html) commits into cloudflare-pages/generated/.
+# Publishes the single-file Maker (maker-single-file/index.html) at the
+# site ROOT, plus any pages the GitHub-mode Maker commits into
+# cloudflare-pages/generated/ (served under /generated/).
+#
+# Why not Settings -> Pages -> "Deploy from a branch"? That UI only
+# offers "/ (root)" or "/docs" -- an arbitrary folder such as
+# maker-single-file/ cannot be selected there. GitHub Actions lets the
+# workflow choose the folder instead (the _site assembly below).
 on:
   push:
     branches: [main]
@@ -32,9 +37,15 @@ jobs:
       # with "Resource not accessible by integration").
       - uses: actions/configure-pages@v5
 
+      - name: Assemble site (single-file Maker at root + generated pages)
+        run: |
+          mkdir -p _site/generated
+          cp maker-single-file/index.html _site/index.html
+          cp cloudflare-pages/generated/*.html _site/generated/ 2>/dev/null || true
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: cloudflare-pages
+          path: _site
 
       - id: deployment
         uses: actions/deploy-pages@v4
