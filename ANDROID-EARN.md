@@ -53,13 +53,31 @@ Settings ← Apps ← (منوی سه‌نقطه) Special access ← Install unkn
 - **نوع ترافیک:** ‏`Data transfer` و `Data scraping` از پارتنرهای تجاری تأییدشده می‌گیرند و
   امن‌ترین انتخاب پیش‌فرض‌اند. ترافیک **VPN** (کاربرهای عادی VPN) هم می‌توانید فعال کنید تا
   ترافیک بیشتری بگیرید — **به‌جز** اگر در کانادا، آمریکا، انگلیس، ایتالیا، استرالیا، آلمان یا
-  هند هستید (طبق راهنمای رسمی MystNodes این گزینه را در این کشورها فعال نکنید).
+  هند هستید (طبق راهنمای رسمی MystNodes این گزینه را در این کشورها فعال نکنید). **ایران ← بخش پایین.**
 - **هر اینترنت = یک نود:** چند گوشی روی یک IP خانگی عملاً یک خط‌اند و درآمد تقسیم می‌شود؛
   برای هر گوشی یک اینترنت/IP جدا بهترین نتیجه را می‌دهد.
 - **سیستم Rewards:** جداگانه از درآمد اصلی، برای آنلاین بودن (حداقل ۱۴ ساعت در روز برای
   امتیاز آپتایم؛ ۲۴/۷ بیشترین امتیاز) و مقدار دیتای اشتراک‌گذاشته‌شده امتیاز می‌گیرید که
   پایان ماه به MYST تبدیل می‌شود — کافی است کیف پول Polygon سازگار را در MystNodes وصل و
   نودها روشن باشند.
+
+## 🇮🇷 نکته‌های مخصوص ایران
+
+- **دانلود:** Google Play در ایران معمولاً در دسترس نیست؛ از همان لینک **APK رسمی GitHub**
+  در بخش ۱ استفاده کنید (آخرین نسخه همیشه همان‌جاست).
+- **ترافیک VPN را روشن نکنید:** در ایران، خروج اینترنت‌تان برای کاربران خارجی («نود VPN دادن»)
+  می‌تواند از نظر قانون و قرارداد با ISP دردسرساز باشد. فقط **Data transfer + Data scraping**
+  (ترافیک تجاری تأییدشده) را فعال کنید. اتفاقاً IP خانگی ایران برای scraping (تحقیقات بازار و
+  قیمت‌خوانی با موقعیت ایران) تقاضا دارد و از همان‌جا هم درآمد می‌آید.
+- **دیتای موبایل:** در ایران گران و محدود است — فقط روی وای‌فای خانگی نامحدود اجرا کنید و
+  سقف مصرف اپ را پایین بگذارید.
+- **پرداخت و برداشت:** ثبت **نود اول رایگان** است و کارت نمی‌خواهد. برای برداشت، کیف پول
+  Polygon خودتان (مثل MetaMask) را وصل کنید؛ تبدیل MYST به تومان به صرافی بستگی دارد و
+  محدودیت‌های ناشی از تحریم ممکن است روی بعضی سرویس‌ها باشد — قبل از شروع خودتان بررسی کنید.
+- **سرعت درآمد را کد تعیین نمی‌کند، آپلود خط تعیین می‌کند:** قبل از شروع یک تست سرعت بگیرید؛
+  آپلود بالاتر (فیبر خانگی) یعنی جلسات بیشتر و رسیدن سریع‌تر به ۵ MYST. هیچ دستکاری در اپ
+  این سقف فیزیکی را عوض نمی‌کند، و تقلب (ترافیک یا هویت جعلی) باعث بن شدن نود و از دست
+  رفتن درآمد می‌شود — پس «دستکاری کد برای سرعت بالاتر» انجام نمی‌شود.
 
 ## ۴) پول کی و چطور می‌رسد؟
 
@@ -94,5 +112,5 @@ small Polygon fee). Earnings are paid in MYST to your Polygon ERC-20 wallet afte
 For the fastest earnings: unlimited Wi-Fi (never metered mobile data without a strict data limit),
 phone plugged in near your router, 24/7 online, battery optimization off, and (where allowed)
 VPN traffic enabled on top of Data transfer/Data scraping. Realistic income is a few dollars a
-month depending on location, IP type and uptime — no instant-riches shortcut exists. Official
+month depending on location, IP type and uptime — no instant-riches shortcut exists. **In Iran:**\nGoogle Play is usually unavailable (use the official GitHub APK above), keep VPN traffic **off**\n(only Data transfer/Data scraping — an Iranian residential IP is in demand for geo scraping),\nrun it only on unlimited home Wi-Fi, and check wallet/exchange sanctions limits yourself before\nstarting. Official
 guide: [help.mystnodes.com](https://help.mystnodes.com/en/articles/8165874-getting-started-mystnodes-app-on-android).
