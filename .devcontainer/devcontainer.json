@@ -1,0 +1,28 @@
+{
+  "name": "MyST-Railway sandbox",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  },
+  "forwardPorts": [
+    4449
+  ],
+  "portsAttributes": {
+    "4449": {
+      "label": "Myst Node UI",
+      "description": "Mysterium Node UI - open the forwarded URL from the Codespaces Ports tab",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "cp -n .env.example .env; docker --version; docker compose version",
+  "remoteUser": "vscode"
+}

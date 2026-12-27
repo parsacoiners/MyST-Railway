@@ -53,6 +53,7 @@
 - 📄 **صفحه‌ساز (کلادفلر/گیت‌هاب)** — صفحه‌ی مخصوصی که با توکن API شما و تعداد دلخواه، صفحات می‌سازد: مستقیم در Cloudflare Pages یا در ریپو برای GitHub Pages ([`maker.html`](cloudflare-pages/maker.html)).
 - 💾 **ماندگاری identity** — هویت و keystore نود روی Volume ذخیره می‌شود و با redeploy گم نمی‌شود.
 - 🐧 **نسخه‌ی VPS کامل** — `docker-compose.yml` با `NET_ADMIN` و host networking برای سرویس WireGuard واقعی.
+- 📱 **درآمد با گوشی اندرویدی (سریع‌ترین شروع)** — اپ رسمی MystNodes (Google Play یا APK رسمی)؛ راهنمای قدم‌به‌قدم در [`ANDROID-EARN.md`](ANDROID-EARN.md).
 - 🛠️ **اسکریپت‌های مدیریت** — `status` (وضعیت از Tequila API)، `backup` (بکاپ identity)، `update` (آپدیت ایمیج).
 - ⚙️ **Makefile** — دستورات سریع `up / down / logs / status / backup / update / validate`.
 - ✅ **CI** — اعتبارسنجی `railway.json`، سینتکس shell و build ایمیج در GitHub Actions.
@@ -204,6 +205,18 @@ docker compose up -d
 
 - **رایگان ماندن:** اکانت را به Pay As You Go ارتقا ندهید؛ مجموع A1 را بالای 2 OCPU / 12GB نبرید (اگر در دوره‌ی trial بزرگ‌تر ساختید، پیش از پایان ۳۰ روز کوچکش کنید، وگرنه instance حذف می‌شود)؛ سرور را فعال نگه دارید (instance کاملاً بیکار ممکن است توسط Oracle پس گرفته شود؛ ترافیک معمول نود کمک می‌کند).
 
+### 🧪 محیط سندباکس برای تست (GitHub Codespaces)
+
+اگر فعلاً سرور یا VPS ندارید، می‌توانید همین ریپو را داخل **محیط سندباکس ابری GitHub Codespaces** باز کنید و همان‌جا تست بگیرید — بدون نصب هیچ‌چیز روی کامپیوترتان:
+
+۱) در صفحه‌ی ریپو روی **Code ← Codespaces ← Create codespace** بزنید (فایل `.devcontainer/` آماده است: Docker داخل سندباکس نصب می‌شود و پورت ۴۴۴۹ فوروارد می‌شود).
+۲) در ترمینال سندباکس: `cp .env.example .env` (اگر می‌خواهید با MystNodes تست کنید، `MYSTNODES_API_KEY` را در `.env` بگذارید) ← `docker compose up -d` ← `make status`.
+۳) تب **Ports** در Codespaces روی ردیف ۴۴۴۹ کلیک کنید تا Node UI باز شود.
+
+> ⚠️ صادقانه: سندباکس برای **تست و یادگیری** است، نه درآمد ۲۴/۷ — بعد از مدتی بیکاری می‌خوابد/متوقف می‌شود، سهمیه‌ی ماهانه دارد، و TUN/WireGuard ممکن است داخلش در دسترس نباشد؛ برای درآمد واقعی همان VPS (مثلاً Oracle رایگان بالا) لازم است.
+
+**مقایسه‌ی سندباکس‌های معروف:** ‏**CodeSandbox** هم ۲۴ ساعته روشن نمی‌ماند — سندباکسش بعد از بیکاری hibernate می‌شود و فقط با یک درخواست HTTP بیدار می‌شود (و ورودی UDP ندارد، پس نود VPN رویش درآمدی کار نمی‌کند؛ می‌توانید ریپو را آنجا هم import کنید، ولی پروسسش می‌خوابد). در **Replit** حالت همیشه‌روشن رایگان حذف شده و فقط Reserved VM پولی (از ۱۵ دلار/ماه) همیشه روشن می‌ماند. نتیجه: هیچ سندباکس مرورگری، میزبان ۲۴/۷ رایگانِ نود درآمدی نیست؛ تجربه‌ی «باز کردم و روشن بود» با هزینه‌ی صفر فقط روی VPS واقعی (Oracle رایگان بالا) صدق می‌کند که از مرورگر هم می‌توانید مدیریت‌ش کنید.
+
 ### 🛠️ اسکریپت‌ها و دستورها
 
 | دستور | کار |
@@ -281,7 +294,7 @@ railway volume files download /var/lib/mysterium-node ./myst-backup
 
 ### What this is
 
-A one-click [Railway](https://railway.com) template for a [Mysterium Network](https://mysterium.network) node, plus a Docker Compose setup for a **real** WireGuard node on a VPS, with helper scripts and CI.
+A one-click [Railway](https://railway.com) template for a [Mysterium Network](https://mysterium.network) node, plus a Docker Compose setup for a **real** WireGuard node on a VPS, with helper scripts and CI. Fastest zero-setup start: the official Android app — see [`ANDROID-EARN.md`](ANDROID-EARN.md).
 
 ### ⚠️ Railway limitation (read first)
 
@@ -388,6 +401,18 @@ docker compose up -d
 Leave `MYST_ACTIVE_SERVICES` unset on a VPS so all services including `dvpn` run. Seconds later `http://<ip>:4449` (your IP only) shows the Node UI; set the payout address in the Node UI/MMN. With the MystNodes key set, the node claims itself and starts earning.
 
 - **Staying free:** never upgrade to Pay As You Go; keep total A1 at/under 2 OCPU / 12 GB (if you built bigger during the 30-day trial, shrink before it ends or the instances are deleted); keep the instance active (a fully idle Always Free instance may be reclaimed — normal node traffic helps).
+
+### 🧪 Sandbox environment for testing (GitHub Codespaces)
+
+No server yet? Open this repo in a **GitHub Codespaces cloud sandbox** and test right there — nothing to install locally:
+
+1. On the repo page: **Code → Codespaces → Create codespace** (the `.devcontainer/` config is ready: Docker-in-Docker is installed and port 4449 is forwarded).
+2. In the codespace terminal: `cp .env.example .env` (set `MYSTNODES_API_KEY` if you want to test with MystNodes) → `docker compose up -d` → `make status`.
+3. Open the **Ports** tab in Codespaces and click the 4449 row to open the Node UI.
+
+> ⚠️ Honest note: a sandbox is for **testing/learning**, not 24/7 income — it stops after idle time, has a monthly quota, and TUN/WireGuard may not be available inside it. Real income still needs a real VPS (e.g. the free Oracle one above).
+
+**Popular sandboxes compared:** **CodeSandbox** does not stay on 24/7 either — its sandbox hibernates after idle time and only wakes on an HTTP request (and it has no inbound UDP, so a VPN node earns nothing there; you can import this repo into it too, but the process sleeps). On **Replit** the free Always On mode is gone — only the paid Reserved VM (from $15/month) never sleeps. Bottom line: no browser sandbox is a free 24/7 earning-node host; the zero-cost "open it and it's running" experience is a real VPS (free Oracle above), which you can also manage from the browser.
 
 ### Scripts / Makefile
 
