@@ -11,6 +11,10 @@ FROM mysteriumnetwork/myst:latest
 
 # Our entrypoint forwards the official one and forces the Node UI to listen on
 # 0.0.0.0:$PORT (Railway injects PORT and routes public traffic to it).
+# It also enables the income-capable proxy services that work without
+# CAP_NET_ADMIN/TUN on Railway (scraping + data_transfer) and, when the
+# MYSTNODES_API_KEY env var is set, auto-claims the node on mystnodes.com
+# so earnings are tracked and paid out. See docker-entrypoint.sh.
 COPY docker-entrypoint.sh /usr/local/bin/myst-railway-entrypoint.sh
 RUN chmod +x /usr/local/bin/myst-railway-entrypoint.sh
 

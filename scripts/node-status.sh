@@ -69,6 +69,11 @@ api_get "/node/monitoring-status" | pretty
 section "services"
 api_get "/services" | pretty
 
+section "MMN claim (mystnodes.com)"
+# Shows whether a MYSTNODES_API_KEY is configured on the node. The actual
+# earnings/payout balance live in your mystnodes.com dashboard.
+api_get "/mmn/report" | pretty
+
 section "provider transferred data"
 api_get "/node/provider/transferred-data" | pretty
 

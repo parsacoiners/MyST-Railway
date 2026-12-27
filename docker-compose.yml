@@ -28,11 +28,15 @@ services:
     network_mode: host
     volumes:
       - myst-data:/var/lib/mysterium-node
+    # Global flags before the subcommand: --mmn.api-key auto-claims the node
+    # on mystnodes.com when a service starts (empty = unclaimed, no payout
+    # linked). Get the key from your mystnodes.com Profile -> API key.
     command:
-      - service
-      - --agreed-terms-and-conditions
+      - --mmn.api-key=${MYSTNODES_API_KEY:-}
       - --ui.address=0.0.0.0
       - --ui.port=${MYST_UI_PORT:-4449}
+      - service
+      - --agreed-terms-and-conditions
       # Optional: protect the generated identity with a passphrase.
       # - --identity.passphrase=${MYST_IDENTITY_PASSPHRASE}
     healthcheck:
