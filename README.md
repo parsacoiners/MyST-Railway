@@ -204,6 +204,16 @@ docker compose up -d
 
 - **رایگان ماندن:** اکانت را به Pay As You Go ارتقا ندهید؛ مجموع A1 را بالای 2 OCPU / 12GB نبرید (اگر در دوره‌ی trial بزرگ‌تر ساختید، پیش از پایان ۳۰ روز کوچکش کنید، وگرنه instance حذف می‌شود)؛ سرور را فعال نگه دارید (instance کاملاً بیکار ممکن است توسط Oracle پس گرفته شود؛ ترافیک معمول نود کمک می‌کند).
 
+### 🧪 محیط سندباکس برای تست (GitHub Codespaces)
+
+اگر فعلاً سرور یا VPS ندارید، می‌توانید همین ریپو را داخل **محیط سندباکس ابری GitHub Codespaces** باز کنید و همان‌جا تست بگیرید — بدون نصب هیچ‌چیز روی کامپیوترتان:
+
+۱) در صفحه‌ی ریپو روی **Code ← Codespaces ← Create codespace** بزنید (فایل `.devcontainer/` آماده است: Docker داخل سندباکس نصب می‌شود و پورت ۴۴۴۹ فوروارد می‌شود).
+۲) در ترمینال سندباکس: `cp .env.example .env` (اگر می‌خواهید با MystNodes تست کنید، `MYSTNODES_API_KEY` را در `.env` بگذارید) ← `docker compose up -d` ← `make status`.
+۳) تب **Ports** در Codespaces روی ردیف ۴۴۴۹ کلیک کنید تا Node UI باز شود.
+
+> ⚠️ صادقانه: سندباکس برای **تست و یادگیری** است، نه درآمد ۲۴/۷ — بعد از مدتی بیکاری می‌خوابد/متوقف می‌شود، سهمیه‌ی ماهانه دارد، و TUN/WireGuard ممکن است داخلش در دسترس نباشد؛ برای درآمد واقعی همان VPS (مثلاً Oracle رایگان بالا) لازم است.
+
 ### 🛠️ اسکریپت‌ها و دستورها
 
 | دستور | کار |
@@ -388,6 +398,16 @@ docker compose up -d
 Leave `MYST_ACTIVE_SERVICES` unset on a VPS so all services including `dvpn` run. Seconds later `http://<ip>:4449` (your IP only) shows the Node UI; set the payout address in the Node UI/MMN. With the MystNodes key set, the node claims itself and starts earning.
 
 - **Staying free:** never upgrade to Pay As You Go; keep total A1 at/under 2 OCPU / 12 GB (if you built bigger during the 30-day trial, shrink before it ends or the instances are deleted); keep the instance active (a fully idle Always Free instance may be reclaimed — normal node traffic helps).
+
+### 🧪 Sandbox environment for testing (GitHub Codespaces)
+
+No server yet? Open this repo in a **GitHub Codespaces cloud sandbox** and test right there — nothing to install locally:
+
+1. On the repo page: **Code → Codespaces → Create codespace** (the `.devcontainer/` config is ready: Docker-in-Docker is installed and port 4449 is forwarded).
+2. In the codespace terminal: `cp .env.example .env` (set `MYSTNODES_API_KEY` if you want to test with MystNodes) → `docker compose up -d` → `make status`.
+3. Open the **Ports** tab in Codespaces and click the 4449 row to open the Node UI.
+
+> ⚠️ Honest note: a sandbox is for **testing/learning**, not 24/7 income — it stops after idle time, has a monthly quota, and TUN/WireGuard may not be available inside it. Real income still needs a real VPS (e.g. the free Oracle one above).
 
 ### Scripts / Makefile
 
